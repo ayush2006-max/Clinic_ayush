@@ -7,15 +7,15 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "node ./dist/server/entry.mjs",
-    "preview": "astro preview",
     "check": "astro check",
     "appointments:list": "node ./scripts/list-appointments.mjs",
     "appointments:purge": "node ./scripts/purge-appointments.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "9.5.5",
+    "@astrojs/netlify": "^6.6.5",
+    "@netlify/database": "^2.0.6",
     "astro": "5.18.1",
+    "drizzle-orm": "^1.0.0-beta.22",
     "nodemailer": "11.4.1",
     "sharp": "0.35.6"
   },
@@ -24,6 +24,7 @@
     "@fontsource-variable/figtree": "6.0.1",
     "@types/node": "^24.19.5",
     "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^1.0.0-beta.22",
     "typescript": "5.9.3"
   },
   "overrides": {
