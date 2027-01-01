@@ -200,7 +200,7 @@ export const ALL: APIRoute = async (context) => {
 
   let record: AppointmentRecord;
   try {
-    record = createAppointment(data);
+    record = await createAppointment(data);
   } catch (error) {
     console.error(
       '[appointments] Could not save appointment request:',

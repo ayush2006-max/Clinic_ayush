@@ -1,13 +1,11 @@
 #!/usr/bin/env node
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { getDatabase } from '@netlify/database';
 
 const args = process.argv.slice(2);
 
 const flagValue = (name) => {
   const index = args.indexOf(name);
-  return index >= 0 ? args[index + 1] : undefined;
+  return index >= 0 ? index + 1 < args.length ? args[index + 1] : undefined : undefined;
 };
 
 const hasFlag = (name) => args.includes(name);
@@ -21,17 +19,8 @@ Options:
   --all               Show every matching row (ignore --limit)
   --json              Print raw JSON instead of a table
 
-The database is read from DATA_DIR (default: ./var/data).`);
+Reads from the Netlify Database. Locally, run under \`netlify dev\` or set NETLIFY_DB_URL.`);
   process.exit(0);
-}
-
-const dataDir = path.resolve(process.env.DATA_DIR || './var/data');
-const dbPath = path.join(dataDir, 'appointments.db');
-
-if (!existsSync(dbPath)) {
-  console.error(`No appointments database found at ${dbPath}`);
-  console.error('Set DATA_DIR if the database lives somewhere else. It is created automatically after the first request.');
-  process.exit(1);
 }
 
 const status = flagValue('--status')?.trim();
@@ -49,23 +38,15 @@ if (!hasFlag('--all')) {
   }
 }
 
-const db = new DatabaseSync(dbPath, { readOnly: true });
+const db = getDatabase();
 
 try {
   const columns = `reference, created_at, status, name, phone, email, service, doctor,
     preferred_date, time_choice, mode, message`;
 
-  const where = status ? 'WHERE status = ?' : '';
-  const params = status ? [status] : [];
-
-  let rows;
-  if (hasFlag('--all')) {
-    rows = db.prepare(`SELECT ${columns} FROM appointments ${where} ORDER BY created_at DESC, id DESC`).all(...params);
-  } else {
-    rows = db
-      .prepare(`SELECT ${columns} FROM appointments ${where} ORDER BY created_at DESC, id DESC LIMIT ?`)
-      .all(...params, limit);
-  }
+  const rows = status
+    ? await db.sql`SELECT ${db.sql.raw(columns)} FROM appointments WHERE status = ${status} ORDER BY created_at DESC, id DESC LIMIT ${limit}`
+    : await db.sql`SELECT ${db.sql.raw(columns)} FROM appointments ORDER BY created_at DESC, id DESC LIMIT ${limit}`;
 
   if (hasFlag('--json')) {
     console.log(JSON.stringify(rows, null, 2));
@@ -81,6 +62,8 @@ try {
       console.log('');
     }
   }
-} finally {
-  db.close();
+} catch (error) {
+  console.error('Could not read appointments from the Netlify Database.');
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
 }
