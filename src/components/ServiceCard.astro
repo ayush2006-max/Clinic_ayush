@@ -1,0 +1,109 @@
+---
+import Icon from './Icon.astro';
+import type { Service } from '../data/services';
+
+interface Props {
+  service: Service;
+  headingLevel?: 'h2' | 'h3';
+  showFee?: boolean;
+}
+
+const { service, headingLevel = 'h3', showFee = false } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class="service-card">
+  <a class="service-card-link" href={`/services/${service.slug}/`}>
+    <span class="icon-tile service-card-icon">
+      <Icon name={service.icon} size={25} strokeWidth={1.7} />
+    </span>
+    <div class="service-card-body">
+      <Heading class="service-card-title">{service.name}</Heading>
+      <p class="service-card-text">{service.shortDescription}</p>
+      {showFee && <p class="service-card-fee">{service.feeNote}</p>}
+    </div>
+    <span class="service-card-more">
+      <span>Learn more</span>
+      <Icon name="arrow-right" size={17} />
+    </span>
+  </a>
+</article>
+
+<style>
+  .service-card {
+    height: 100%;
+  }
+
+  .service-card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 100%;
+    padding: clamp(1.35rem, 2.2vw, 1.8rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .service-card-link:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .service-card-icon {
+    margin-bottom: 1.15rem;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .service-card-link:hover .service-card-icon {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .service-card-title {
+    font-size: 1.22rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .service-card-text {
+    margin-top: 0.55rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.58;
+  }
+
+  .service-card-fee {
+    margin-top: 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .service-card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 1.15rem;
+    color: var(--blue);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .service-card-more :global(svg) {
+    transition: transform 180ms ease;
+  }
+
+  .service-card-link:hover .service-card-more :global(svg) {
+    transform: translateX(3px);
+  }
+</style>

@@ -1,0 +1,1201 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import DoctorCard from '../components/DoctorCard.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { clinic, whatsappLink } from '../data/clinic';
+import { doctors } from '../data/doctors';
+import { services } from '../data/services';
+import { reviews } from '../data/reviews';
+import { homeFaqs } from '../data/faqs';
+import { clinicSchema, websiteSchema, faqSchema } from '../lib/schema';
+import heroImg from '../assets/images/hero-consultation.jpg';
+import receptionImg from '../assets/images/clinic-reception.jpg';
+
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const yearsCaring = Math.max(1, new Date().getFullYear() - clinic.foundedYear);
+
+const title = 'Vatsalya Family Clinic | Family Doctors in Jayanagar, Bengaluru';
+const description =
+  'Family doctors in Jayanagar 3rd Block, Bengaluru for general medicine, child care, women’s health and diabetes care. Open 7 days. Book an appointment online or call.';
+
+const schemas = [clinicSchema(site), websiteSchema(site), faqSchema(homeFaqs)];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Family medicine in Jayanagar · Since {clinic.foundedYear}</p>
+        <h1>Family doctors in Jayanagar who take the time to explain.</h1>
+        <p class="lead hero-lead">
+          From a child’s fever to your parents’ blood pressure, we look after the whole family under one
+          roof — seven days a week, in the heart of 3rd Block.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn--primary btn--lg" href="/book/">
+            <Icon name="calendar" size={19} />
+            Book appointment
+          </a>
+          <a class="btn btn--outline btn--lg" href={clinic.phoneHref}>
+            <Icon name="phone" size={19} />
+            Call {clinic.phoneDisplay}
+          </a>
+        </div>
+
+        <ul class="hero-trust">
+          <li>
+            <Icon name="check" size={17} />
+            Open 7 days
+          </li>
+          <li>
+            <Icon name="check" size={17} />
+            Four experienced doctors
+          </li>
+          <li>
+            <Icon name="check" size={17} />
+            Online consultations on weekdays
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-media">
+        <figure class="hero-photo">
+          <Image
+            src={heroImg}
+            alt="A doctor at Vatsalya Family Clinic listening to a patient during a consultation"
+            widths={[420, 640, 840, 1080]}
+            sizes="(max-width: 960px) 92vw, 500px"
+            quality={84}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+
+        <p class="hero-since">
+          <span></span>
+          Caring for families since {clinic.foundedYear}
+        </p>
+
+        <div class="hero-hours">
+          <p class="hero-hours-title">
+            <span class="status-dot"></span>
+            Clinic hours
+          </p>
+          <dl>
+            <div>
+              <dt>Mon – Sat</dt>
+              <dd>8:00 am – 1:00 pm<br />4:30 – 8:30 pm</dd>
+            </div>
+            <div>
+              <dt>Sunday</dt>
+              <dd>9:00 am – 12:30 pm</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section services" id="services">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">What we treat</p>
+          <h2>One clinic for the whole family.</h2>
+          <p class="lead">
+            Everyday illnesses, long-term conditions and preventive care — with a doctor who knows your
+            history.
+          </p>
+        </div>
+        <a class="link-arrow" href="/services/">
+          Explore all services
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+
+      <div class="services-grid">
+        {services.map((service) => <ServiceCard service={service} />)}
+      </div>
+
+      <div class="services-help">
+        <div class="services-help-text">
+          <span class="icon-tile icon-tile--warm"><Icon name="heart" size={21} /></span>
+          <p>
+            <strong>Not sure which doctor you need?</strong>
+            Choose “Not sure — help me choose” when booking, or send us a WhatsApp message. The front desk
+            will guide you.
+          </p>
+        </div>
+        <a class="link-arrow" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={18} />
+          Ask on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mint why" id="why-us">
+    <div class="container why-grid">
+      <div class="why-media">
+        <figure class="why-photo">
+          <Image
+            src={receptionImg}
+            alt="The calm, clean waiting area at Vatsalya Family Clinic, with blue chairs and a reception desk"
+            widths={[480, 720, 960, 1200]}
+            sizes="(max-width: 960px) 92vw, 520px"
+            quality={80}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div class="why-badge">
+          <strong>{yearsCaring} years</strong>
+          <span>of caring for Bengaluru families</span>
+        </div>
+      </div>
+
+      <div class="why-copy">
+        <p class="eyebrow">Why families choose Vatsalya</p>
+        <h2>Good medicine starts with being heard.</h2>
+        <p class="lead">
+          We are a small neighbourhood clinic, and that is on purpose. Fewer patients per session means
+          your doctor has time to listen, examine and explain — in the language you are most comfortable
+          in.
+        </p>
+
+        <ul class="why-points">
+          <li>
+            <span class="why-point-icon"><Icon name="users" size={20} /></span>
+            <div>
+              <h3>One medical home for the family</h3>
+              <p>Your children, your parents and you can all be seen here, with records in one place.</p>
+            </div>
+          </li>
+          <li>
+            <span class="why-point-icon"><Icon name="message" size={20} /></span>
+            <div>
+              <h3>Explained in plain language</h3>
+              <p>What is going on, why a test or medicine is needed, and what you can safely skip.</p>
+            </div>
+          </li>
+          <li>
+            <span class="why-point-icon"><Icon name="shield-check" size={20} /></span>
+            <div>
+              <h3>No unnecessary tests or medicines</h3>
+              <p>We follow standard guidelines and prescribe only what will genuinely help.</p>
+            </div>
+          </li>
+          <li>
+            <span class="why-point-icon"><Icon name="video" size={20} /></span>
+            <div>
+              <h3>Follow-up that fits your week</h3>
+              <p>Online reviews on weekday evenings for reports, dose changes and quick check-ins.</p>
+            </div>
+          </li>
+        </ul>
+
+        <a class="btn btn--outline" href="/about/">
+          More about the clinic
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="doctors">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Your doctors</p>
+          <h2>Experience you can talk to.</h2>
+          <p class="lead">
+            Four doctors, each with more than a decade of experience, working together on your family’s
+            care.
+          </p>
+        </div>
+        <a class="link-arrow" href="/doctors/">
+          Meet all four doctors
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+
+      <div class="doctors-grid">
+        {doctors.map((doctor) => <DoctorCard doctor={doctor} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper visit" id="visit">
+    <div class="container visit-grid">
+      <div class="visit-steps">
+        <p class="eyebrow">Your visit</p>
+        <h2>Simple from the first call.</h2>
+        <p class="lead">No long forms, no confusion about what happens next. Here is how a visit works.</p>
+
+        <ol class="steps">
+          <li>
+            <span class="step-number">1</span>
+            <div>
+              <h3>Book in a minute</h3>
+              <p>
+                Send a request through the form, call, or WhatsApp us. The front desk calls back to confirm
+                your doctor and slot.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">2</span>
+            <div>
+              <h3>Talk it through</h3>
+              <p>
+                Bring your reports and medicine list. The doctor examines you and explains what is
+                happening, without jargon.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">3</span>
+            <div>
+              <h3>Leave with a plan</h3>
+              <p>
+                Prescription, tests if needed, and a follow-up date — all written down so you do not have
+                to remember it.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <aside class="fee-card" aria-labelledby="fees-heading">
+        <p class="fee-eyebrow">Transparent pricing</p>
+        <h2 id="fees-heading">What a consultation costs.</h2>
+        <dl class="fee-list">
+          <div>
+            <dt>New consultation <span>in clinic</span></dt>
+            <dd>₹{clinic.fees.newConsultation}</dd>
+          </div>
+          <div>
+            <dt>Follow-up <span>within {clinic.fees.followUpDays} days</span></dt>
+            <dd>₹{clinic.fees.followUp}</dd>
+          </div>
+          <div>
+            <dt>Online consultation</dt>
+            <dd>₹{clinic.fees.online}</dd>
+          </div>
+          <div>
+            <dt>Preventive checkups <span>basic packages</span></dt>
+            <dd>from ₹1,800</dd>
+          </div>
+        </dl>
+        <p class="fee-note">
+          Tests, medicines and vaccines are charged separately. You will always be told the cost before
+          anything is done.
+        </p>
+        <a class="btn btn--light btn--block" href="/book/">
+          <Icon name="calendar" size={18} />
+          Book an appointment
+        </a>
+        <a class="fee-call" href={clinic.phoneHref}>
+          <Icon name="phone" size={16} />
+          Questions about fees? Call {clinic.phoneDisplay}
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section reviews" id="reviews">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Patient experiences</p>
+          <h2>Kind words from our patients.</h2>
+          <p class="lead">
+            A few notes shared by people who visited us recently. We are grateful for every one of them.
+          </p>
+        </div>
+        <a class="link-arrow" href="/reviews/">
+          Read more reviews
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+
+      <div class="reviews-grid">
+        {
+          reviews.slice(0, 3).map((review) => (
+            <figure class="review-card">
+              <span class="review-mark" aria-hidden="true">“</span>
+              <blockquote>
+                <p>{review.quote}</p>
+              </blockquote>
+              <figcaption>
+                <strong>{review.name}</strong>
+                <span>{review.area}</span>
+                <span class="review-context">{review.context}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper location" id="location">
+    <div class="container location-grid">
+      <div class="location-copy">
+        <p class="eyebrow">Find us</p>
+        <h2>A short walk from Jayanagar Metro.</h2>
+        <p class="lead">
+          We are on 9th Main Road in 3rd Block, Bengaluru. {clinic.address.landmark}.
+        </p>
+
+        <ul class="location-list">
+          <li>
+            <span class="location-icon"><Icon name="map-pin" size={20} /></span>
+            <div>
+              <h3>Address</h3>
+              <address>{clinic.address.full}</address>
+            </div>
+          </li>
+          <li>
+            <span class="location-icon"><Icon name="clock" size={20} /></span>
+            <div>
+              <h3>Clinic hours</h3>
+              <p>Mon–Sat: 8:00 am – 1:00 pm &amp; 4:30 – 8:30 pm<br />Sunday: 9:00 am – 12:30 pm</p>
+            </div>
+          </li>
+          <li>
+            <span class="location-icon"><Icon name="info" size={20} /></span>
+            <div>
+              <h3>On Sundays</h3>
+              <p>{clinic.sundayNote}</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="location-actions">
+          <a class="btn btn--primary" href={clinic.maps.directionsUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="navigation" size={18} />
+            Get directions
+          </a>
+          <a class="btn btn--outline" href="/contact/">
+            Contact &amp; location
+            <Icon name="arrow-right" size={17} />
+          </a>
+        </div>
+      </div>
+
+      <MapEmbed />
+    </div>
+  </section>
+
+  <section class="section faq-section" id="faq">
+    <div class="container faq-layout">
+      <div class="faq-intro">
+        <p class="eyebrow">Common questions</p>
+        <h2>Before you visit.</h2>
+        <p class="lead">
+          Fees, timings, children, online consultations — the things people usually ask us before their
+          first appointment.
+        </p>
+        <p class="faq-contact">
+          Still have a question? <a class="inline-link" href="/contact/">Contact the front desk</a> or call
+          <a class="inline-link" href={clinic.phoneHref}>{clinic.phoneDisplay}</a>.
+        </p>
+      </div>
+      <div class="faq-body">
+        <FaqList faqs={homeFaqs} idPrefix="home" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 5.5vw, 5rem) clamp(3.5rem, 6vw, 5.5rem);
+    background:
+      radial-gradient(820px 420px at 92% 12%, rgba(125, 197, 184, 0.24), transparent 68%),
+      radial-gradient(620px 380px at 4% 100%, rgba(241, 234, 219, 0.9), transparent 70%);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    align-items: center;
+    gap: clamp(2.25rem, 5vw, 4.75rem);
+  }
+
+  .hero-copy .eyebrow {
+    margin-bottom: 1.1rem;
+  }
+
+  .hero h1 {
+    max-width: 14ch;
+  }
+
+  .hero-lead {
+    margin-top: 1.35rem;
+    max-width: 36rem;
+    font-size: clamp(1.1rem, 1.45vw, 1.24rem);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.35rem;
+    margin-top: 1.8rem;
+    list-style: none;
+  }
+
+  .hero-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .hero-trust :global(svg) {
+    flex: none;
+    color: var(--teal-dark);
+    stroke-width: 2.4;
+  }
+
+  .hero-media {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-photo {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 0 0 auto;
+    overflow: hidden;
+    border-radius: 30px;
+    background: #ddd6c8;
+    box-shadow: 0 30px 60px -34px rgba(16, 42, 58, 0.5);
+  }
+
+  .hero-photo :global(img) {
+    width: 100%;
+    aspect-ratio: 5 / 6.2;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .hero-since {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.94);
+    border: 1px solid rgba(217, 225, 220, 0.9);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+
+  .hero-since span {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--teal);
+    flex: none;
+  }
+
+  .hero-hours {
+    position: absolute;
+    left: -1.75rem;
+    bottom: 1.6rem;
+    width: 16.5rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero-hours-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+    color: var(--ink);
+    font-size: 0.83rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px rgba(23, 133, 123, 0.14);
+    flex: none;
+  }
+
+  .hero-hours dl {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .hero-hours dl > div {
+    display: grid;
+    grid-template-columns: 5.1rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .hero-hours dl > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .hero-hours dt {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .hero-hours dd {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* Services */
+  .services {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  }
+
+  .services-help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    padding: 1rem 1.25rem;
+    background: var(--paper);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .services-help-text {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex: 1 1 32rem;
+  }
+
+  .services-help-text .icon-tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .services-help-text p {
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .services-help-text strong {
+    color: var(--ink);
+  }
+
+  .services-help .link-arrow {
+    min-height: 44px;
+  }
+
+  /* Why */
+  .why-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+  }
+
+  .why-media {
+    position: relative;
+  }
+
+  .why-photo {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #d9d7cf;
+    box-shadow: 0 30px 55px -36px rgba(16, 42, 58, 0.45);
+  }
+
+  .why-photo :global(img) {
+    width: 100%;
+    aspect-ratio: 5 / 4.6;
+    object-fit: cover;
+  }
+
+  .why-badge {
+    position: absolute;
+    right: -0.9rem;
+    bottom: -1.4rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    max-width: 15rem;
+    padding: 0.95rem 1.15rem;
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    line-height: 1.25;
+  }
+
+  .why-badge strong {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .why-badge span {
+    font-size: 0.78rem;
+    color: rgba(251, 247, 238, 0.78);
+  }
+
+  .why-points {
+    display: grid;
+    gap: 1.05rem;
+    margin-block: 1.75rem 2rem;
+    list-style: none;
+  }
+
+  .why-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .why-point-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--teal-dark);
+    box-shadow: 0 1px 0 rgba(16, 42, 58, 0.04);
+  }
+
+  .why-points h3 {
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .why-points p {
+    margin-top: 0.15rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  /* Doctors */
+  .doctors-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  }
+
+  /* Visit + fees */
+  .visit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: start;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+  }
+
+  .steps {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 2rem;
+    list-style: none;
+  }
+
+  .steps li {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.15rem;
+    top: 2.5rem;
+    bottom: -1.35rem;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 0.92rem;
+    font-weight: 750;
+  }
+
+  .steps h3 {
+    margin-top: 0.1rem;
+    font-size: 1.1rem;
+  }
+
+  .steps p {
+    margin-top: 0.25rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 36rem;
+  }
+
+  .fee-card {
+    position: relative;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background:
+      radial-gradient(420px 260px at 100% 0%, rgba(125, 197, 184, 0.18), transparent 70%),
+      var(--ink);
+    color: var(--cream);
+    border-radius: 28px;
+    box-shadow: 0 26px 50px -32px rgba(16, 42, 58, 0.65);
+  }
+
+  .fee-eyebrow {
+    color: var(--mint);
+    font-size: 0.74rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .fee-card h2 {
+    margin-top: 0.5rem;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+    color: #fff;
+    letter-spacing: -0.03em;
+  }
+
+  .fee-list {
+    margin-top: 1.4rem;
+    border-top: 1px solid rgba(251, 247, 238, 0.15);
+  }
+
+  .fee-list > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid rgba(251, 247, 238, 0.15);
+  }
+
+  .fee-list dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.4rem;
+    font-size: 0.97rem;
+    font-weight: 600;
+  }
+
+  .fee-list dt span {
+    color: rgba(251, 247, 238, 0.58);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .fee-list dd {
+    margin: 0;
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .fee-note {
+    margin-block: 1.15rem 1.35rem;
+    color: rgba(251, 247, 238, 0.72);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .fee-card .btn {
+    color: var(--ink);
+  }
+
+  .fee-call {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    color: var(--mint);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .fee-call:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  /* Reviews */
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 1.8vw, 1.5rem);
+  }
+
+  .review-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: clamp(1.4rem, 2.3vw, 1.9rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .review-mark {
+    display: block;
+    height: 2rem;
+    margin-bottom: 0.35rem;
+    color: var(--teal);
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .review-card blockquote {
+    margin: 0;
+  }
+
+  .review-card blockquote p {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+
+  .review-card figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .review-card figcaption strong {
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+
+  .review-card figcaption > span {
+    color: var(--muted);
+    font-size: 0.83rem;
+  }
+
+  .review-card .review-context {
+    margin-top: 0.5rem;
+    color: var(--teal-dark);
+    font-size: 0.76rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  /* Location */
+  .location-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2rem, 4.5vw, 4rem);
+  }
+
+  .location-list {
+    display: grid;
+    gap: 1.05rem;
+    margin-block: 1.7rem;
+    list-style: none;
+  }
+
+  .location-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  .location-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--cream-deep);
+    color: var(--teal-dark);
+  }
+
+  .location-list h3 {
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+  }
+
+  .location-list p,
+  .location-list address {
+    margin-top: 0.15rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    font-style: normal;
+    line-height: 1.6;
+  }
+
+  .location-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  /* FAQ */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .faq-intro {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .faq-contact {
+    margin-top: 1.25rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-grid {
+      gap: 2.5rem;
+    }
+
+    .hero-hours {
+      left: -0.75rem;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .why-grid,
+    .visit-grid,
+    .location-grid,
+    .faq-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-media {
+      max-width: 560px;
+      width: 100%;
+      margin-inline: auto;
+    }
+
+    .hero-photo {
+      margin-inline: auto;
+    }
+
+    .hero-hours {
+      left: 0.75rem;
+      bottom: 1rem;
+    }
+
+    .why-media {
+      max-width: 620px;
+    }
+
+    .why-badge {
+      right: 1rem;
+      bottom: -1.25rem;
+    }
+
+    .faq-intro {
+      position: static;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reviews-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .review-card {
+      padding: 1.35rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .doctors-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding-top: 1.75rem;
+    }
+
+    .hero-media {
+      display: block;
+    }
+
+    .hero-photo {
+      border-radius: 24px;
+    }
+
+    .hero-photo :global(img) {
+      aspect-ratio: 4 / 4.35;
+      object-position: 50% 22%;
+    }
+
+    .hero-since {
+      top: 0.75rem;
+      right: 0.75rem;
+      font-size: 0.72rem;
+      padding: 0.4rem 0.7rem;
+    }
+
+    .hero-hours {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      width: min(17.5rem, calc(100% - 1.5rem));
+      margin: -2.6rem 0.75rem 0 auto;
+    }
+
+    .hero-actions {
+      gap: 0.55rem;
+    }
+
+    .hero-actions .btn {
+      flex: 1 1 auto;
+    }
+
+    .services-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .why-badge {
+      position: static;
+      margin-top: 0.85rem;
+      max-width: none;
+      justify-content: flex-start;
+    }
+
+    .why-photo {
+      border-radius: 22px;
+    }
+
+    .reviews-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .location-actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .hero-trust {
+      gap: 0.4rem 1rem;
+    }
+
+    .hero-trust li {
+      font-size: 0.86rem;
+    }
+
+    .fee-list dd {
+      font-size: 1.08rem;
+    }
+
+    .location-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

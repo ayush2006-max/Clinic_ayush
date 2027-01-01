@@ -1,0 +1,239 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Doctor } from '../data/doctors';
+import meera from '../assets/images/dr-meera-rao.jpg';
+import arjun from '../assets/images/dr-arjun-shenoy.jpg';
+import nandini from '../assets/images/dr-nandini-iyer.jpg';
+import kavitha from '../assets/images/dr-kavitha-prasad.jpg';
+
+interface Props {
+  doctor: Doctor;
+  eager?: boolean;
+}
+
+const { doctor, eager = false } = Astro.props;
+
+const photos: Record<string, ImageMetadata> = {
+  'dr-meera-rao': meera,
+  'dr-arjun-shenoy': arjun,
+  'dr-nandini-iyer': nandini,
+  'dr-kavitha-prasad': kavitha,
+};
+
+const photo = photos[doctor.slug];
+const profileUrl = `/doctors/${doctor.slug}/`;
+---
+
+<article class="doctor-card">
+  <div class="doctor-photo">
+    <Image
+      src={photo}
+      alt={`Portrait of ${doctor.name}`}
+      widths={[180, 280, 420]}
+      sizes="(max-width: 640px) 112px, 150px"
+      quality={82}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  </div>
+
+  <div class="doctor-info">
+    <p class="doctor-specialty">{doctor.specialty}</p>
+    <h3 class="doctor-name">
+      <a href={profileUrl}>{doctor.name}</a>
+    </h3>
+    <p class="doctor-qual">{doctor.qualifications}</p>
+    <p class="doctor-summary">{doctor.shortBio}</p>
+
+    <p class="doctor-hours">
+      <Icon name="clock" size={15} />
+      <span>{doctor.hoursSummary}</span>
+    </p>
+
+    <div class="doctor-footer">
+      <a class="link-arrow" href={profileUrl}>
+        View profile
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--outline btn--sm doctor-book" href={`/book/?doctor=${doctor.slug}`}>
+        Book
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .doctor-card {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 1.15rem;
+    height: 100%;
+    padding: 0.8rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .doctor-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .doctor-photo {
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    border-radius: 17px;
+    background: #e7e4dc;
+  }
+
+  .doctor-photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 18%;
+  }
+
+  .doctor-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.45rem 0.4rem 0.45rem 0;
+  }
+
+  .doctor-specialty {
+    color: var(--teal-dark);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+    text-transform: uppercase;
+  }
+
+  .doctor-name {
+    margin-top: 0.3rem;
+    font-size: 1.32rem;
+    line-height: 1.15;
+  }
+
+  .doctor-name a {
+    text-decoration: none;
+  }
+
+  .doctor-name a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  .doctor-qual {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.83rem;
+    line-height: 1.4;
+  }
+
+  .doctor-summary {
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .doctor-hours {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .doctor-hours :global(svg) {
+    flex: none;
+    margin-top: 0.12rem;
+    color: var(--teal-dark);
+  }
+
+  .doctor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+  }
+
+  .doctor-footer .link-arrow {
+    font-size: 0.88rem;
+  }
+
+  .doctor-book {
+    min-height: 38px;
+    padding: 0.45rem 0.95rem;
+  }
+
+  @media (max-width: 1180px) and (min-width: 981px) {
+    .doctor-card {
+      grid-template-columns: 120px minmax(0, 1fr);
+    }
+
+    .doctor-photo {
+      min-height: 180px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .doctor-card {
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 0.9rem;
+      padding: 0.65rem;
+    }
+
+    .doctor-photo {
+      min-height: 170px;
+      border-radius: 14px;
+    }
+
+    .doctor-info {
+      padding: 0.3rem 0.25rem 0.3rem 0;
+    }
+
+    .doctor-name {
+      font-size: 1.16rem;
+    }
+
+    .doctor-summary {
+      font-size: 0.86rem;
+    }
+
+    .doctor-footer {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .doctor-card {
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .doctor-photo {
+      min-height: 156px;
+    }
+
+    .doctor-summary {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+</style>

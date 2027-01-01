@@ -1,0 +1,449 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { clinic, whatsappLink } from '../data/clinic';
+import { breadcrumbSchema, clinicSchema, webPageSchema } from '../lib/schema';
+
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = '/contact/';
+const title = 'Contact & Location';
+const description =
+  'Call, WhatsApp or email Vatsalya Family Clinic, Jayanagar 3rd Block, Bengaluru. Find clinic hours, address, directions and how to book an appointment.';
+const crumbs = [{ name: 'Contact', path }];
+
+const schemas = [
+  clinicSchema(site),
+  webPageSchema({ site, path, name: title, description, type: 'ContactPage' }),
+  breadcrumbSchema(crumbs, site),
+];
+
+const channels = [
+  {
+    icon: 'phone',
+    label: 'Call the front desk',
+    value: clinic.phoneDisplay,
+    text: 'Best for same-day slots, rescheduling and quick questions.',
+    href: clinic.phoneHref,
+    linkLabel: 'Call now',
+    external: false,
+  },
+  {
+    icon: 'whatsapp',
+    label: 'WhatsApp',
+    value: clinic.whatsappDisplay,
+    text: 'Send a short message and we will reply during clinic hours.',
+    href: whatsappLink(),
+    linkLabel: 'Open WhatsApp',
+    external: true,
+  },
+  {
+    icon: 'mail',
+    label: 'Email',
+    value: clinic.email,
+    text: 'Good for reports, letters and non-urgent queries. We reply within one working day.',
+    href: clinic.emailHref,
+    linkLabel: 'Send an email',
+    external: false,
+  },
+  {
+    icon: 'map-pin',
+    label: 'Visit us',
+    value: '9th Main Road, 3rd Block',
+    text: `${clinic.address.locality} ${clinic.address.postalCode} · ${clinic.address.landmark}.`,
+    href: clinic.maps.directionsUrl,
+    linkLabel: 'Get directions',
+    external: true,
+  },
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero
+    eyebrow="Contact"
+    title="Talk to the front desk."
+    lead="Call, WhatsApp, email or send an appointment request. We are happy to help you find the right doctor and time."
+    crumbs={crumbs}
+  >
+    <div class="hero-actions">
+      <a class="btn btn--primary" href={clinic.phoneHref}>
+        <Icon name="phone" size={18} />
+        Call {clinic.phoneDisplay}
+      </a>
+      <a class="btn btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" size={18} />
+        WhatsApp us
+      </a>
+      <a class="btn btn--outline" href="/book/">
+        <Icon name="calendar" size={18} />
+        Book online
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section contact-section">
+    <div class="container">
+      <div class="channels-grid">
+        {
+          channels.map((channel) => (
+            <article class="channel-card">
+              <span class="icon-tile channel-icon"><Icon name={channel.icon} size={23} /></span>
+              <p class="channel-label">{channel.label}</p>
+              <h2 class="channel-value">{channel.value}</h2>
+              <p class="channel-text">{channel.text}</p>
+              <a
+                class="link-arrow channel-link"
+                href={channel.href}
+                target={channel.external ? '_blank' : undefined}
+                rel={channel.external ? 'noopener noreferrer' : undefined}
+              >
+                {channel.linkLabel}
+                <Icon name={channel.external ? 'arrow-up-right' : 'arrow-right'} size={16} />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="contact-notes">
+        <div class="contact-note">
+          <h3><Icon name="calendar" size={18} /> Appointments</h3>
+          <p>
+            Online requests are confirmed by a call back from the front desk. For a same-day visit, calling is
+            fastest. <a class="inline-link" href="/book/">Use the booking form</a>.
+          </p>
+        </div>
+        <div class="contact-note">
+          <h3><Icon name="alert" size={18} /> Emergencies</h3>
+          <p>
+            We are not an emergency service. For chest pain, breathlessness, stroke symptoms, seizures or
+            heavy bleeding, call <a class="inline-link" href="tel:108">108</a> or go to the nearest hospital.
+          </p>
+        </div>
+        <div class="contact-note">
+          <h3><Icon name="lock" size={18} /> Medical advice</h3>
+          <p>
+            Please do not send detailed medical history over WhatsApp or email. Bring your reports to the
+            visit, or book an online consultation to discuss them properly.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper location" id="location">
+    <div class="container location-grid">
+      <div class="location-copy">
+        <p class="eyebrow">Find the clinic</p>
+        <h2>Jayanagar 3rd Block, Bengaluru.</h2>
+        <p class="lead">
+          We are on 9th Main Road, near 3rd Block Park and a short walk from Jayanagar Metro Station. If you
+          are driving, use the directions button for live traffic.
+        </p>
+
+        <div class="location-block">
+          <h3><Icon name="map-pin" size={18} /> Address</h3>
+          <address>{clinic.address.full}</address>
+          <p class="location-landmark">{clinic.address.landmark}.</p>
+          <div class="location-links">
+            <a class="btn btn--primary btn--sm" href={clinic.maps.directionsUrl} target="_blank" rel="noopener noreferrer">
+              <Icon name="navigation" size={17} />
+              Get directions
+            </a>
+            <a class="btn btn--outline btn--sm" href={clinic.maps.listingUrl} target="_blank" rel="noopener noreferrer">
+              <Icon name="arrow-up-right" size={16} />
+              View on Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="location-block">
+          <h3><Icon name="clock" size={18} /> Clinic hours</h3>
+          <dl class="hours-list">
+            {
+              clinic.hours.map((entry) => (
+                <div>
+                  <dt>{entry.days}</dt>
+                  <dd>
+                    {entry.sessions.map((session) => (
+                      <span>{session}</span>
+                    ))}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="location-note">
+            <Icon name="info" size={16} />
+            {clinic.sundayNote} Public holidays may have reduced hours — please call ahead.
+          </p>
+        </div>
+
+        <div class="location-block">
+          <h3><Icon name="message" size={18} /> Languages</h3>
+          <p>
+            Our doctors and staff consult in {clinic.languages.join(', ')}, along with other regional
+            languages spoken by individual doctors.
+          </p>
+        </div>
+      </div>
+
+      <div class="location-map">
+        <MapEmbed />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Book a visit"
+    title="Prefer to skip the phone call?"
+    text="Send an appointment request online at any time. The front desk will call you back to confirm your slot."
+  />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.75rem;
+  }
+
+  .channels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.85rem, 1.6vw, 1.25rem);
+  }
+
+  .channel-card {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.2vw, 1.7rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .channel-icon {
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+  }
+
+  .channel-label {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .channel-value {
+    margin-top: 0.35rem;
+    font-size: 1.12rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .channel-text {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.58;
+  }
+
+  .channel-link {
+    margin-top: auto;
+    padding-top: 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .contact-notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.85rem, 1.6vw, 1.25rem);
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .contact-note {
+    padding: 1.15rem 1.25rem;
+    background: var(--cream-deep);
+    border-radius: var(--radius-md);
+  }
+
+  .contact-note h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+  }
+
+  .contact-note h3 :global(svg) {
+    color: var(--teal-dark);
+    flex: none;
+  }
+
+  .contact-note p {
+    margin-top: 0.4rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .location-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: clamp(2rem, 4.5vw, 4rem);
+  }
+
+  .location-copy .lead {
+    margin-top: 0.85rem;
+  }
+
+  .location-block {
+    margin-top: 1.6rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .location-block h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .location-block h3 :global(svg) {
+    color: var(--teal-dark);
+    flex: none;
+  }
+
+  .location-block address,
+  .location-block > p {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-style: normal;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .location-landmark {
+    color: var(--muted) !important;
+    font-size: 0.88rem !important;
+  }
+
+  .location-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.95rem;
+  }
+
+  .hours-list {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+  }
+
+  .hours-list > div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .hours-list dt {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .hours-list dd {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .location-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    color: var(--muted) !important;
+    font-size: 0.85rem !important;
+    line-height: 1.55 !important;
+  }
+
+  .location-note :global(svg) {
+    flex: none;
+    margin-top: 0.18rem;
+    color: var(--teal-dark);
+  }
+
+  .location-map {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  @media (max-width: 1060px) {
+    .channels-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 940px) {
+    .location-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .location-map {
+      position: static;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .contact-notes {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .channels-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hours-list > div {
+      grid-template-columns: 1fr;
+      gap: 0.05rem;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .location-links {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .location-links .btn {
+      width: 100%;
+    }
+  }
+</style>

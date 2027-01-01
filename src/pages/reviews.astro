@@ -1,0 +1,323 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { reviews } from '../data/reviews';
+import { clinic } from '../data/clinic';
+import { breadcrumbSchema, clinicSchema, webPageSchema } from '../lib/schema';
+
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = '/reviews/';
+const title = 'Patient Reviews';
+const description =
+  'Read what patients say about Vatsalya Family Clinic, Jayanagar — general medicine, child care, women’s health, diabetes reviews and vaccinations in Bengaluru.';
+const crumbs = [{ name: 'Reviews', path }];
+
+const schemas = [
+  clinicSchema(site),
+  webPageSchema({ site, path, name: title, description, type: 'CollectionPage' }),
+  breadcrumbSchema(crumbs, site),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero
+    eyebrow="Patient experiences"
+    title="The best measure of a clinic is how it treats people."
+    lead="A few notes patients have shared with us about their visits. Every experience is different, and reviews are not a substitute for medical advice."
+    crumbs={crumbs}
+  >
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="/book/">
+        <Icon name="calendar" size={18} />
+        Book appointment
+      </a>
+      <a class="btn btn--outline" href={clinic.reviewsUrl} target="_blank" rel="noopener noreferrer">
+        <Icon name="arrow-up-right" size={17} />
+        Find us on Google Maps
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="reviews-intro">
+        <p class="eyebrow">In their words</p>
+        <h2>Notes from patients and parents.</h2>
+        <p class="lead">
+          These are unedited experiences shared with our team. We publish them as written, and we do not
+          use star ratings or scores to rank our care.
+        </p>
+      </div>
+
+      <div class="reviews-grid">
+        {
+          reviews.map((review, index) => (
+            <figure class:list={['review-card', { 'review-card--featured': index === 0 }]}>
+              <span class="review-mark" aria-hidden="true">“</span>
+              <blockquote>
+                <p>{review.quote}</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-avatar" aria-hidden="true">{review.name.charAt(0)}</span>
+                <span class="review-person">
+                  <strong>{review.name}</strong>
+                  <span>{review.area}</span>
+                </span>
+                <span class="review-context">{review.context}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <div class="reviews-note">
+        <div class="reviews-note-icon"><Icon name="shield-check" size={22} /></div>
+        <div>
+          <h2>A note on reviews</h2>
+          <p>
+            The notes on this page were shared by patients with their permission and edited only to remove
+            identifying details. We do not offer discounts or incentives for reviews. If something about
+            your visit was not right, please tell us directly — call the front desk or email
+            <a class="inline-link" href={clinic.emailHref}>{clinic.email}</a> — so we can try to put it right.
+          </p>
+        </div>
+      </div>
+
+      <div class="reviews-cta">
+        <p><strong>Visited us recently?</strong> If you would like to share your experience, we would be glad to hear from you.</p>
+        <a class="btn btn--outline" href={clinic.reviewsUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name="arrow-up-right" size={17} />
+          Write a review on Google
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="New patients"
+    title="We would be glad to look after your family too."
+    text="Book a new consultation or a follow-up. The front desk will confirm your doctor and time by phone."
+  />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.75rem;
+  }
+
+  .reviews-intro {
+    max-width: 44rem;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .reviews-intro .lead {
+    margin-top: 0.9rem;
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  }
+
+  .review-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .review-card--featured {
+    background:
+      radial-gradient(360px 220px at 100% 0%, rgba(125, 197, 184, 0.18), transparent 70%),
+      var(--ink);
+    border-color: var(--ink);
+    color: var(--cream);
+  }
+
+  .review-mark {
+    display: block;
+    height: 2rem;
+    margin-bottom: 0.35rem;
+    color: var(--teal);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .review-card--featured .review-mark {
+    color: var(--mint);
+  }
+
+  .review-card blockquote {
+    margin: 0;
+  }
+
+  .review-card blockquote p {
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .review-card--featured blockquote p {
+    color: rgba(255, 253, 248, 0.92);
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    line-height: 1.65;
+  }
+
+  .review-card figcaption {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.2rem 0.7rem;
+    margin-top: auto;
+    padding-top: 1.4rem;
+    line-height: 1.35;
+  }
+
+  .review-avatar {
+    display: grid;
+    place-items: center;
+    grid-row: span 2;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-size: 1rem;
+    font-weight: 750;
+  }
+
+  .review-card--featured .review-avatar {
+    background: rgba(125, 197, 184, 0.2);
+    color: var(--mint);
+  }
+
+  .review-person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.5rem;
+  }
+
+  .review-person strong {
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+
+  .review-card--featured .review-person strong {
+    color: #fff;
+  }
+
+  .review-person > span {
+    color: var(--muted);
+    font-size: 0.83rem;
+  }
+
+  .review-card--featured .review-person > span {
+    color: rgba(251, 247, 238, 0.65);
+  }
+
+  .review-card .review-context {
+    grid-column: 2;
+    color: var(--teal-dark);
+    font-size: 0.77rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .review-card--featured .review-context {
+    color: var(--mint);
+  }
+
+  .reviews-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    background: var(--teal-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .reviews-note-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border-radius: 13px;
+    background: var(--paper);
+    color: var(--teal-dark);
+  }
+
+  .reviews-note h2 {
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
+  }
+
+  .reviews-note p {
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.65;
+    max-width: 72ch;
+  }
+
+  .reviews-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.5rem;
+    margin-top: 1.25rem;
+    padding: 1.15rem 1.3rem;
+    background: var(--paper);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .reviews-cta p {
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .reviews-cta strong {
+    color: var(--ink);
+  }
+
+  @media (max-width: 820px) {
+    .reviews-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      white-space: normal;
+    }
+
+    .reviews-note {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+</style>

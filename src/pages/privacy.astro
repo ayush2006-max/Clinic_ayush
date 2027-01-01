@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { clinic } from '../data/clinic';
+import { breadcrumbSchema, clinicSchema, webPageSchema } from '../lib/schema';
+
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = '/privacy/';
+const title = 'Privacy Policy';
+const description =
+  'How Vatsalya Family Clinic, Jayanagar, handles personal information submitted through its website and appointment request form.';
+const crumbs = [{ name: 'Privacy policy', path }];
+
+const schemas = [
+  clinicSchema(site),
+  webPageSchema({ site, path, name: title, description }),
+  breadcrumbSchema(crumbs, site),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero
+    eyebrow="Privacy"
+    title="Your privacy, in plain language."
+    lead="What this website collects, why we need it, how long we keep it, and how to ask us to correct or delete it."
+    crumbs={crumbs}
+  />
+
+  <section class="section">
+    <div class="container--narrow">
+      <div class="privacy-meta">
+        <p><strong>Last updated:</strong> January 2027</p>
+        <p>
+          <strong>Applies to:</strong> this website and its appointment request form. It does not replace the
+          separate medical records policy you agree to when you become a patient.
+        </p>
+      </div>
+
+      <div class="prose">
+        <h2>1. Who we are</h2>
+        <p>
+          This website is run by {clinic.name}, an outpatient family medicine clinic at {clinic.address.full}.
+          For the purposes of India’s Digital Personal Data Protection Act, 2023, the clinic is the data
+          fiduciary for personal information collected through this website.
+        </p>
+        <p>
+          For any privacy question or request, contact the clinic at
+          <a href={clinic.emailHref}>{clinic.email}</a> or{' '}
+          <a href={clinic.phoneHref}>{clinic.phoneDisplay}</a>.
+        </p>
+
+        <h2>2. What we collect</h2>
+        <h3>When you send an appointment request</h3>
+        <ul>
+          <li>Your name and 10-digit mobile number (required).</li>
+          <li>Your email address, if you choose to give it.</li>
+          <li>The doctor, service, preferred date and time you select.</li>
+          <li>A short message, if you add one.</li>
+        </ul>
+        <p>
+          We do not ask for Aadhaar numbers, insurance details, payment information or identity documents
+          through this form. Payments for consultations are made at the clinic, not on this website.
+        </p>
+        <p>
+          <strong>Please keep the message field brief.</strong> Do not include detailed medical history, test
+          results or sensitive health information. You can share those with the doctor during your visit or
+          consultation.
+        </p>
+
+        <h3>Automatically, for security and reliability</h3>
+        <ul>
+          <li>
+            Your IP address is used in hashed form to limit repeated form submissions (rate limiting). We do
+            not store the raw IP address in the appointment database.
+          </li>
+          <li>
+            Like most websites, our hosting server may keep standard access logs, including IP address,
+            browser type and pages requested, for security and fault diagnosis.
+          </li>
+          <li>
+            A strictly necessary security cookie may be set to prevent cross-site request forgery when a form
+            is submitted.
+          </li>
+        </ul>
+
+        <h3>What we do not use</h3>
+        <p>
+          This website does not run advertising trackers or third-party analytics, and does not build a
+          marketing profile of you. Web fonts and icons are served from our own domain. We do not set
+          marketing cookies.
+        </p>
+
+        <h2>3. Why we use it</h2>
+        <ul>
+          <li>To contact you about the appointment you requested and to confirm, reschedule or advise on it.</li>
+          <li>To keep a record of your request so the clinic team can prepare for your visit.</li>
+          <li>If you are an existing patient, to add relevant details to your clinic record.</li>
+          <li>To send an internal email notification about a new request, where this feature is enabled.</li>
+          <li>To protect the form from spam, abuse and automated submissions.</li>
+        </ul>
+        <p>
+          We rely on your consent when you submit the form. You can withdraw consent at any time by asking us
+          to delete your request, unless we are required by law to keep a particular record.
+        </p>
+
+        <h2>4. Who can see it</h2>
+        <p>
+          Appointment requests are seen by the clinic’s front-desk staff and the doctor concerned. Our
+          website hosting provider, database storage provider and email service provider may process the
+          data on our instructions as service providers. We do not sell or rent personal information to
+          anyone.
+        </p>
+        <p>
+          Some links take you to third-party services: WhatsApp, Google Maps and telephone or email apps. When
+          you open those links, the third party’s own privacy policy applies. The Google Map on our Contact
+          page is not loaded until you click “Load interactive map”; once loaded, Google may receive your IP
+          address and use cookies under its own policy.
+        </p>
+
+        <h2>5. How long we keep it</h2>
+        <ul>
+          <li>
+            Appointment requests stored in our website database are kept for up to 12 months and then
+            deleted, unless they have become part of your patient record.
+          </li>
+          <li>
+            Internal email notifications are kept in the clinic’s mailbox only as long as needed to arrange
+            and follow up on your care.
+          </li>
+          <li>
+            Medical records created when you visit the clinic are kept separately for the period required by
+            applicable medical record rules and the clinic’s records policy.
+          </li>
+          <li>Server access logs are rotated and kept only for a short period for security purposes.</li>
+        </ul>
+
+        <h2>6. How we protect it</h2>
+        <p>
+          We use HTTPS, restrict staff access to clinic systems, validate and limit form submissions, and
+          store appointment requests in a database with access limited to the clinic’s server. No method of
+          transmission or storage is completely secure, so please avoid sending sensitive health details
+          through the website or WhatsApp.
+        </p>
+
+        <h2>7. Your rights</h2>
+        <p>You can ask us to:</p>
+        <ul>
+          <li>confirm what personal information we hold about you and give you a copy;</li>
+          <li>correct information that is inaccurate or incomplete;</li>
+          <li>delete information you no longer want us to keep, where we are not legally required to retain it;</li>
+          <li>withdraw consent to be contacted about a pending request, or nominate someone to act for you.</li>
+        </ul>
+        <p>
+          Email <a href={clinic.emailHref}>{clinic.email}</a> or call the clinic. We may need to verify your
+          identity before acting on a request. We aim to respond within 30 days.
+        </p>
+
+        <h2>8. Children</h2>
+        <p>
+          This website is meant for parents and guardians booking on behalf of their families. A person under
+          18 should not submit an appointment request without the help of a parent or guardian. If you
+          believe a child has sent us personal information without consent, contact us and we will delete it.
+        </p>
+
+        <h2>9. Changes to this policy</h2>
+        <p>
+          If we change how the website handles personal information, we will update this page and revise the
+          “last updated” date. Significant changes affecting pending requests will be communicated using the
+          contact details you provided.
+        </p>
+
+        <h2>10. Questions or concerns</h2>
+        <p>
+          If you are unhappy with how we have handled your information, please contact the clinic first so we
+          can try to resolve it. You may also raise a complaint with the Data Protection Board of India once
+          it is constituted.
+        </p>
+        <p>
+          {clinic.name}<br />
+          {clinic.address.full}<br />
+          <a href={clinic.emailHref}>{clinic.email}</a> · <a href={clinic.phoneHref}>{clinic.phoneDisplay}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privacy-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 2.25rem;
+    padding: 1rem 1.15rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .privacy-meta strong {
+    color: var(--ink);
+  }
+
+  @media (max-width: 680px) {
+    .privacy-meta {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

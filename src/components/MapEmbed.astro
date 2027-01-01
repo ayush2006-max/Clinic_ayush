@@ -1,0 +1,188 @@
+---
+import { clinic } from '../data/clinic';
+---
+
+<div class="map-embed" data-map>
+  <div class="map-facade" data-map-facade>
+    <svg class="map-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <rect width="800" height="520" fill="#ECE6D8"></rect>
+
+      <path d="M494 34c70-24 188-12 240 50 46 56 34 152-24 204-56 50-154 58-226 20-64-34-92-108-72-178 14-50 44-78 82-96Z" fill="#D3E5D7"></path>
+      <path d="M-30 12c74-26 156-6 180 40 20 40-14 84-72 92-60 8-118-12-140-50Z" fill="#D9E9DC"></path>
+      <path d="M40 420c50-24 132-14 160 22 22 28 2 70-52 78-58 8-128-10-150-42-12-18 10-46 42-58Z" fill="#D9E9DC"></path>
+
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+        <path d="M298 -20C310 110 284 240 322 540" stroke-width="11"></path>
+        <path d="M-20 430C200 400 470 468 830 424" stroke-width="11"></path>
+        <path d="M466 -10C446 110 486 250 468 540" stroke-width="9"></path>
+        <path d="M702 -10C688 140 728 350 688 540" stroke-width="9"></path>
+        <path d="M-20 236C160 220 340 262 830 214" stroke-width="8"></path>
+      </g>
+
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+        <path d="M166 -20C190 130 148 320 196 540" stroke-width="26"></path>
+        <path d="M-20 128C180 168 400 256 840 438" stroke-width="24"></path>
+        <path d="M604 -20C590 160 656 340 644 540" stroke-width="24"></path>
+        <path d="M-20 326C150 300 340 352 500 332S770 300 840 318" stroke-width="24"></path>
+      </g>
+
+      <g fill="none" stroke="#DCC9A4" stroke-width="3" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.9">
+        <path d="M166 -20C190 130 148 320 196 540"></path>
+        <path d="M-20 326C150 300 340 352 500 332S770 300 840 318"></path>
+        <path d="M604 -20C590 160 656 340 644 540"></path>
+        <path d="M-20 128C180 168 400 256 840 438"></path>
+      </g>
+
+      <g fill="#7FA58D" opacity="0.55">
+        <circle cx="596" cy="118" r="16"></circle>
+        <circle cx="646" cy="164" r="22"></circle>
+        <circle cx="588" cy="206" r="12"></circle>
+        <circle cx="690" cy="228" r="15"></circle>
+        <circle cx="668" cy="92" r="10"></circle>
+        <circle cx="80" cy="477" r="12"></circle>
+        <circle cx="128" cy="497" r="9"></circle>
+        <circle cx="70" cy="62" r="12"></circle>
+        <circle cx="118" cy="82" r="8"></circle>
+      </g>
+
+      <g font-family="Figtree, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#6C7B78" letter-spacing="0.04em">
+        <text x="534" y="192" transform="rotate(-7 534 192)">3rd Block Park</text>
+        <text x="220" y="106" transform="rotate(75 220 106)">9th Main Rd</text>
+        <text x="300" y="386" transform="rotate(-4 300 386)">Jayanagar 3rd Block</text>
+        <text x="650" y="66" transform="rotate(82 650 66)">11th Main Rd</text>
+      </g>
+
+      <g transform="translate(477 286)">
+        <circle r="34" fill="#17857B" opacity="0.14"></circle>
+        <circle r="22" fill="#17857B" opacity="0.2"></circle>
+        <path d="M0 23c-2 0-15-13-15-24A15 15 0 1 1 15-1c0 11-13 24-15 24Z" fill="#0E3A4B" stroke="#FBF7EE" stroke-width="3.5"></path>
+        <circle cy="-2" r="5.5" fill="#FBF7EE"></circle>
+      </g>
+    </svg>
+
+    <div class="map-info">
+      <p class="map-kicker">Vatsalya Family Clinic</p>
+      <p class="map-address">{clinic.address.line1}, {clinic.address.line2}</p>
+      <button class="btn btn--primary btn--sm map-button" type="button" data-map-load>
+        Load interactive map
+      </button>
+      <p class="map-privacy">The map loads from Google only when you ask for it.</p>
+    </div>
+  </div>
+
+  <iframe
+    class="map-frame"
+    title={`Google Map showing ${clinic.name}, Jayanagar, Bengaluru`}
+    data-map-frame
+    data-src={clinic.maps.embedUrl}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    allowfullscreen
+    hidden></iframe>
+</div>
+
+<script>
+  const maps = document.querySelectorAll<HTMLElement>('[data-map]');
+
+  maps.forEach((map) => {
+    const button = map.querySelector<HTMLButtonElement>('[data-map-load]');
+    const frame = map.querySelector<HTMLIFrameElement>('[data-map-frame]');
+    const facade = map.querySelector<HTMLElement>('[data-map-facade]');
+
+    if (!button || !frame || !facade) return;
+
+    button.addEventListener('click', () => {
+      const src = frame.dataset.src;
+      if (src) frame.src = src;
+      frame.hidden = false;
+      facade.hidden = true;
+      frame.focus({ preventScroll: true });
+    });
+  });
+</script>
+
+<style>
+  .map-embed {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: #ece6d8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .map-facade {
+    position: absolute;
+    inset: 0;
+  }
+
+  .map-art {
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-info {
+    position: absolute;
+    left: clamp(0.9rem, 2.5vw, 1.5rem);
+    bottom: clamp(0.9rem, 2.5vw, 1.5rem);
+    width: min(19.5rem, calc(100% - 1.8rem));
+    padding: 1.05rem 1.1rem;
+    background: rgba(255, 253, 248, 0.96);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(6px);
+  }
+
+  .map-kicker {
+    font-size: 0.98rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .map-address {
+    margin-top: 0.2rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .map-button {
+    margin-top: 0.8rem;
+  }
+
+  .map-privacy {
+    margin-top: 0.5rem;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .map-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .map-frame[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .map-embed {
+      aspect-ratio: 4 / 3.4;
+    }
+
+    .map-info {
+      width: min(18rem, calc(100% - 1.5rem));
+      left: 0.75rem;
+      bottom: 0.75rem;
+      padding: 0.9rem;
+    }
+  }
+</style>

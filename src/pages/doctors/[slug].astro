@@ -1,0 +1,557 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { doctors, type Doctor } from '../../data/doctors';
+import { clinic, whatsappLink } from '../../data/clinic';
+import { serviceBySlug } from '../../data/services';
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  clinicSchema,
+  physicianSchema,
+  webPageSchema,
+} from '../../lib/schema';
+import meeraImg from '../../assets/images/dr-meera-rao.jpg';
+import arjunImg from '../../assets/images/dr-arjun-shenoy.jpg';
+import nandiniImg from '../../assets/images/dr-nandini-iyer.jpg';
+import kavithaImg from '../../assets/images/dr-kavitha-prasad.jpg';
+
+export function getStaticPaths() {
+  return doctors.map((doctor) => ({
+    params: { slug: doctor.slug },
+    props: { doctor },
+  }));
+}
+
+interface Props {
+  doctor: Doctor;
+}
+
+const { doctor } = Astro.props;
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = `/doctors/${doctor.slug}/`;
+
+const photos: Record<string, ImageMetadata> = {
+  'dr-meera-rao': meeraImg,
+  'dr-arjun-shenoy': arjunImg,
+  'dr-nandini-iyer': nandiniImg,
+  'dr-kavitha-prasad': kavithaImg,
+};
+const photo = photos[doctor.slug];
+
+const shortSpecialty: Record<string, string> = {
+  'dr-meera-rao': 'General Physician',
+  'dr-arjun-shenoy': 'General Physician',
+  'dr-nandini-iyer': 'Paediatrician',
+  'dr-kavitha-prasad': 'Gynaecologist',
+};
+
+const title = `${doctor.name} — ${shortSpecialty[doctor.slug]} in Jayanagar`;
+const description = `${doctor.name} is a ${doctor.specialty.toLowerCase()} at Vatsalya Family Clinic, Jayanagar, with ${doctor.experienceYears} years of experience. Book an in-clinic or online appointment.`;
+const crumbs = [
+  { name: 'Doctors', path: '/doctors/' },
+  { name: doctor.name, path },
+];
+
+const pageUrl = absoluteUrl(path, site);
+const serviceLinks = doctor.services
+  .filter((slug) => slug !== 'online-consultation')
+  .map((slug) => serviceBySlug(slug))
+  .filter((service): service is NonNullable<typeof service> => Boolean(service));
+const offersOnline = doctor.services.includes('online-consultation');
+const bookUrl = `/book/?doctor=${doctor.slug}`;
+
+const schemas = [
+  clinicSchema(site),
+  {
+    ...webPageSchema({
+      site,
+      path,
+      name: `${doctor.name} — ${doctor.specialty}`,
+      description,
+      type: 'MedicalWebPage',
+    }),
+    mainEntity: { '@id': `${pageUrl}#physician` },
+  },
+  physicianSchema({ doctor, site, path, image: photo.src }),
+  breadcrumbSchema(crumbs, site),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero eyebrow={doctor.specialty} title={doctor.name} lead={doctor.shortBio} crumbs={crumbs}>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href={bookUrl}>
+        <Icon name="calendar" size={18} />
+        Book with {doctor.name.split(' ').slice(0, 2).join(' ')}
+      </a>
+      <a class="btn btn--outline" href={clinic.phoneHref}>
+        <Icon name="phone" size={18} />
+        Call {clinic.phoneDisplay}
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container profile-grid">
+      <aside class="profile-aside">
+        <figure class="profile-photo">
+          <Image
+            src={photo}
+            alt={`Portrait of ${doctor.name}, ${doctor.specialty} at Vatsalya Family Clinic`}
+            widths={[320, 480, 640, 800]}
+            sizes="(max-width: 900px) 80vw, 360px"
+            quality={84}
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+
+        <div class="profile-facts">
+          <h2>At a glance</h2>
+          <dl>
+            <div>
+              <dt>Qualifications</dt>
+              <dd>{doctor.qualifications}</dd>
+            </div>
+            <div>
+              <dt>Experience</dt>
+              <dd>{doctor.experienceYears} years</dd>
+            </div>
+            <div>
+              <dt>Languages</dt>
+              <dd>{doctor.languages.join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Consultation fee</dt>
+              <dd>₹{clinic.fees.newConsultation} new · ₹{clinic.fees.followUp} follow-up</dd>
+            </div>
+          </dl>
+          {offersOnline && (
+            <p class="profile-online">
+              <Icon name="video" size={17} />
+              Online consultations: {doctor.onlineSummary}
+            </p>
+          )}
+        </div>
+      </aside>
+
+      <div class="profile-main">
+        <section class="profile-block" aria-labelledby="about-doctor">
+          <p class="eyebrow">About</p>
+          <h2 id="about-doctor">About {doctor.name}</h2>
+          {doctor.bio.map((paragraph) => <p class="profile-text">{paragraph}</p>)}
+        </section>
+
+        <section class="profile-block" aria-labelledby="doctor-interests">
+          <p class="eyebrow">Special interests</p>
+          <h2 id="doctor-interests">Areas of interest</h2>
+          <ul class="check-list interests-list">
+            {doctor.interests.map((interest) => <li>{interest}</li>)}
+          </ul>
+        </section>
+
+        <section class="profile-block" aria-labelledby="doctor-hours">
+          <p class="eyebrow">Schedule</p>
+          <h2 id="doctor-hours">Clinic hours</h2>
+          <div class="schedule-card">
+            <div class="schedule-row">
+              <span class="icon-tile icon-tile--warm"><Icon name="clock" size={22} /></span>
+              <div>
+                <h3>In-clinic consultations</h3>
+                <p>{doctor.hoursSummary}</p>
+              </div>
+            </div>
+            {offersOnline && (
+              <div class="schedule-row">
+                <span class="icon-tile icon-tile--warm"><Icon name="video" size={22} /></span>
+                <div>
+                  <h3>Online consultations</h3>
+                  <p>{doctor.onlineSummary}</p>
+                </div>
+              </div>
+            )}
+            {doctor.schedule.sundayMorning && (
+              <div class="schedule-row">
+                <span class="icon-tile icon-tile--warm"><Icon name="calendar" size={22} /></span>
+                <div>
+                  <h3>Sunday morning clinic</h3>
+                  <p>Sunday, 9:00 am – 12:30 pm, for general medicine.</p>
+                </div>
+              </div>
+            )}
+          </div>
+          <p class="schedule-note">
+            <Icon name="info" size={16} />
+            <span>
+              This is the doctor’s regular clinic schedule. Slots are by appointment and can change on public
+              holidays. Please confirm a time with the front desk before travelling.
+            </span>
+          </p>
+        </section>
+
+        <section class="profile-block" aria-labelledby="doctor-services">
+          <p class="eyebrow">Services</p>
+          <h2 id="doctor-services">What {doctor.name.split(' ')[0]} sees patients for</h2>
+          <ul class="doctor-services">
+            {serviceLinks.map((service) => (
+              <li>
+                <a href={`/services/${service.slug}/`}>
+                  <Icon name={service.icon} size={19} />
+                  <span>{service.name}</span>
+                  <Icon name="chevron-right" size={16} />
+                </a>
+              </li>
+            ))}
+            {offersOnline && (
+              <li>
+                <a href={`/book/?doctor=${doctor.slug}&service=online-consultation`}>
+                  <Icon name="video" size={19} />
+                  <span>Online consultation</span>
+                  <Icon name="chevron-right" size={16} />
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        <div class="profile-cta">
+          <div>
+            <h2>Book an appointment with {doctor.name}.</h2>
+            <p>Request a slot online, or call the front desk during clinic hours.</p>
+          </div>
+          <div class="profile-cta-actions">
+            <a class="btn btn--primary" href={bookUrl}>
+              <Icon name="calendar" size={18} />
+              Book appointment
+            </a>
+            <a
+              class="btn btn--whatsapp"
+              href={whatsappLink(`Hello, I would like to book an appointment with ${doctor.name} at Vatsalya Family Clinic.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={18} />
+              WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.75rem;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 22.5rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.25rem);
+  }
+
+  .profile-aside {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .profile-photo {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 26px;
+    background: #e2dfd6;
+    box-shadow: var(--shadow-md);
+  }
+
+  .profile-photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 4.7;
+    object-fit: cover;
+    object-position: 50% 18%;
+  }
+
+  .profile-facts {
+    padding: 1.25rem 1.35rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .profile-facts h2 {
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    margin-bottom: 0.75rem;
+  }
+
+  .profile-facts dl {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .profile-facts dl > div {
+    display: grid;
+    grid-template-columns: 6.4rem minmax(0, 1fr);
+    gap: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .profile-facts dl > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .profile-facts dt {
+    color: var(--muted);
+  }
+
+  .profile-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .profile-online {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+    color: var(--teal-dark);
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .profile-online :global(svg) {
+    flex: none;
+    margin-top: 0.12rem;
+  }
+
+  .profile-main {
+    min-width: 0;
+  }
+
+  .profile-block {
+    padding-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .profile-block h2 {
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    margin-bottom: 0.9rem;
+    letter-spacing: -0.03em;
+  }
+
+  .profile-text {
+    color: var(--ink-soft);
+    line-height: 1.72;
+  }
+
+  .profile-text + .profile-text {
+    margin-top: 0.95rem;
+  }
+
+  .interests-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1.5rem;
+    color: var(--ink-soft);
+  }
+
+  .schedule-card {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .schedule-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .schedule-row .icon-tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .schedule-row h3 {
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+  }
+
+  .schedule-row p {
+    margin-top: 0.2rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .schedule-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .schedule-note :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--teal-dark);
+  }
+
+  .doctor-services {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    list-style: none;
+  }
+
+  .doctor-services a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 54px;
+    padding: 0.7rem 0.9rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 650;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .doctor-services a:hover {
+    border-color: var(--teal);
+    background: #fff;
+  }
+
+  .doctor-services a > :global(svg:first-child) {
+    color: var(--teal-dark);
+    flex: none;
+  }
+
+  .doctor-services a > :global(svg:last-child) {
+    margin-left: auto;
+    color: var(--muted);
+    flex: none;
+  }
+
+  .profile-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: clamp(1.35rem, 2.6vw, 1.9rem);
+    background: var(--teal-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .profile-cta h2 {
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    letter-spacing: -0.025em;
+  }
+
+  .profile-cta p {
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .profile-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  @media (max-width: 960px) {
+    .profile-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-aside {
+      position: static;
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .profile-photo :global(img) {
+      aspect-ratio: 4 / 4.9;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .profile-aside {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-photo {
+      max-width: 21rem;
+    }
+
+    .interests-list,
+    .doctor-services {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-cta-actions {
+      width: 100%;
+    }
+
+    .profile-cta-actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .profile-cta-actions {
+      flex-direction: column;
+    }
+
+    .profile-cta-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

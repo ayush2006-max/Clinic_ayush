@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
+import Icon from '../components/Icon.astro';
+import { clinic, whatsappLink } from '../data/clinic';
+import { breadcrumbSchema, clinicSchema, webPageSchema } from '../lib/schema';
+
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = '/book/';
+const title = 'Book an Appointment in Jayanagar, Bengaluru';
+const description =
+  'Request an appointment at Vatsalya Family Clinic, Jayanagar, Bengaluru. Choose a service, doctor and preferred time. The front desk calls you back to confirm your slot.';
+const crumbs = [{ name: 'Book appointment', path }];
+
+const schemas = [
+  clinicSchema(site),
+  webPageSchema({ site, path, name: title, description }),
+  breadcrumbSchema(crumbs, site),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero
+    eyebrow="Appointments"
+    title="Book an appointment."
+    lead="Send a request in about a minute. The front desk will call you back during clinic hours to confirm your doctor and slot. For a same-day visit, calling is fastest."
+    crumbs={crumbs}
+  />
+
+  <section class="section book-section">
+    <div class="container book-layout">
+      <div class="book-main">
+        <div class="book-notice">
+          <Icon name="info" size={19} />
+          <p>
+            This form is for appointment requests only, not emergencies. If you need urgent medical help, call
+            <a class="inline-link" href="tel:108">108</a> or go to the nearest hospital emergency department.
+          </p>
+        </div>
+
+        <AppointmentForm />
+      </div>
+
+      <aside class="book-aside" aria-label="Appointment help and information">
+        <section class="aside-card aside-steps">
+          <h2>What happens after you send the form</h2>
+          <ol>
+            <li>
+              <span class="aside-step">1</span>
+              <div>
+                <h3>We receive your request</h3>
+                <p>It is not a confirmed appointment yet. You will see a reference number on screen.</p>
+              </div>
+            </li>
+            <li>
+              <span class="aside-step">2</span>
+              <div>
+                <h3>The front desk calls you</h3>
+                <p>
+                  During clinic hours, usually within a few hours, we call the number you gave us to confirm
+                  the doctor and time.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="aside-step">3</span>
+              <div>
+                <h3>You come in, or join online</h3>
+                <p>
+                  Arrive ten minutes early with your reports and medicine list. For online consultations, we
+                  send a call link before your slot.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="aside-card aside-contact">
+          <h2>Need to speak to someone now?</h2>
+          <p>Call during clinic hours for same-day slots, changes or questions about fees and vaccines.</p>
+          <a class="aside-phone" href={clinic.phoneHref}>
+            <Icon name="phone" size={19} />
+            {clinic.phoneDisplay}
+          </a>
+          <a
+            class="btn btn--whatsapp btn--block"
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="whatsapp" size={18} />
+            WhatsApp the front desk
+          </a>
+          <dl class="aside-hours">
+            {
+              clinic.hours.map((entry) => (
+                <div>
+                  <dt>{entry.days}</dt>
+                  <dd>{entry.sessions.join(' · ')}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="aside-note">{clinic.sundayNote}</p>
+        </section>
+
+        <section class="aside-card aside-fees">
+          <h2>Consultation fees</h2>
+          <dl>
+            <div>
+              <dt>New consultation</dt>
+              <dd>₹{clinic.fees.newConsultation}</dd>
+            </div>
+            <div>
+              <dt>Follow-up within {clinic.fees.followUpDays} days</dt>
+              <dd>₹{clinic.fees.followUp}</dd>
+            </div>
+            <div>
+              <dt>Online consultation</dt>
+              <dd>₹{clinic.fees.online}</dd>
+            </div>
+          </dl>
+          <p class="aside-note">
+            Pay at the clinic after your consultation. No payment is collected on this website.
+          </p>
+        </section>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .book-section {
+    padding-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .book-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20.5rem);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3.25rem);
+  }
+
+  .book-main {
+    min-width: 0;
+  }
+
+  .book-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--teal-soft);
+    border-radius: var(--radius-md);
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .book-notice :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--teal-dark);
+  }
+
+  .book-notice .inline-link {
+    color: var(--ink);
+  }
+
+  .book-aside {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .aside-card {
+    padding: 1.35rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .aside-card h2 {
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .aside-steps ol {
+    display: grid;
+    gap: 0.95rem;
+    margin-top: 1rem;
+    list-style: none;
+  }
+
+  .aside-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .aside-step {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-size: 0.8rem;
+    font-weight: 750;
+  }
+
+  .aside-steps h3 {
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
+  }
+
+  .aside-steps p {
+    margin-top: 0.15rem;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  .aside-contact > p {
+    margin-top: 0.45rem;
+    color: var(--ink-soft);
+    font-size: 0.87rem;
+    line-height: 1.55;
+  }
+
+  .aside-phone {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    margin-top: 0.5rem;
+    color: var(--ink);
+    font-size: 1.06rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .aside-phone:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  .aside-phone :global(svg) {
+    color: var(--teal-dark);
+    flex: none;
+  }
+
+  .aside-contact .btn {
+    margin-top: 0.35rem;
+    white-space: normal;
+  }
+
+  .aside-hours {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .aside-hours > div {
+    display: grid;
+    gap: 0.05rem;
+  }
+
+  .aside-hours dt {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .aside-hours dd {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .aside-note {
+    margin-top: 0.75rem;
+    color: var(--muted) !important;
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+  }
+
+  .aside-fees dl {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+  }
+
+  .aside-fees dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.88rem;
+  }
+
+  .aside-fees dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .aside-fees dt {
+    color: var(--ink-soft);
+  }
+
+  .aside-fees dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1000px) {
+    .book-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .book-aside {
+      position: static;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .aside-steps {
+      grid-row: span 2;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .book-aside {
+      grid-template-columns: 1fr;
+    }
+
+    .aside-steps {
+      grid-row: auto;
+    }
+  }
+</style>

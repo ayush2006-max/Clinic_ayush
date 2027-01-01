@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { clinic } from '../data/clinic';
+
+const title = 'Page Not Found';
+const description = 'The page you were looking for could not be found on the Vatsalya Family Clinic website.';
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <section class="not-found">
+    <div class="container--narrow not-found-inner">
+      <p class="eyebrow">Error 404</p>
+      <p class="not-found-code" aria-hidden="true">404</p>
+      <h1>This page has moved, or never existed.</h1>
+      <p class="lead">
+        Sorry about that. The link may be old, or there may be a typo in the address. Here are the places most
+        people are looking for.
+      </p>
+
+      <div class="not-found-actions">
+        <a class="btn btn--primary btn--lg" href="/">
+          <Icon name="arrow-right" size={18} />
+          Back to home
+        </a>
+        <a class="btn btn--accent btn--lg" href="/book/">
+          <Icon name="calendar" size={18} />
+          Book appointment
+        </a>
+        <a class="btn btn--outline btn--lg" href={clinic.phoneHref}>
+          <Icon name="phone" size={18} />
+          Call {clinic.phoneDisplay}
+        </a>
+      </div>
+
+      <nav class="not-found-links" aria-label="Helpful pages">
+        <a href="/doctors/">Our doctors</a>
+        <a href="/services/">Services</a>
+        <a href="/reviews/">Patient reviews</a>
+        <a href="/contact/">Contact &amp; location</a>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    align-items: center;
+    min-height: 62vh;
+    padding-block: clamp(3rem, 8vw, 6rem);
+    background:
+      radial-gradient(760px 380px at 88% 6%, rgba(125, 197, 184, 0.24), transparent 68%),
+      radial-gradient(520px 320px at 4% 96%, rgba(241, 234, 219, 0.9), transparent 70%);
+  }
+
+  .not-found-inner {
+    text-align: center;
+  }
+
+  .not-found-inner .eyebrow {
+    justify-content: center;
+  }
+
+  .not-found-inner .eyebrow::before {
+    display: none;
+  }
+
+  .not-found-code {
+    color: transparent;
+    font-size: clamp(5.5rem, 14vw, 9.5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.07em;
+    -webkit-text-stroke: 1.5px rgba(16, 42, 58, 0.16);
+    user-select: none;
+  }
+
+  .not-found h1 {
+    margin-top: 0.65rem;
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    letter-spacing: -0.035em;
+  }
+
+  .not-found .lead {
+    max-width: 36rem;
+    margin: 1rem auto 0;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 2rem;
+  }
+
+  .not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1.5rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .not-found-links a {
+    display: inline-block;
+    min-height: 44px;
+    padding-block: 0.6rem;
+    color: var(--blue);
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+
+  @media (max-width: 520px) {
+    .not-found-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .not-found-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

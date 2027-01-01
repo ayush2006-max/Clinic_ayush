@@ -1,0 +1,72 @@
+---
+import type { Crumb } from '../lib/schema';
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+const all = [{ name: 'Home', path: '/' }, ...items];
+const lastIndex = all.length - 1;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      all.map((item, index) => (
+        <li>
+          {index === lastIndex ? (
+            <span aria-current="page">{item.name}</span>
+          ) : (
+            <a href={item.path}>{item.name}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.55rem;
+    list-style: none;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .breadcrumbs li + li::before {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    border-top: 1.5px solid var(--line-strong);
+    border-right: 1.5px solid var(--line-strong);
+    transform: rotate(45deg);
+    flex: none;
+  }
+
+  .breadcrumbs a {
+    color: var(--muted);
+    text-decoration: none;
+    padding-block: 0.35rem;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  .breadcrumbs [aria-current='page'] {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+</style>

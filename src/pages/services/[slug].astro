@@ -1,0 +1,648 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { services, type Service } from '../../data/services';
+import { doctorBySlug } from '../../data/doctors';
+import { clinic, whatsappLink } from '../../data/clinic';
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  clinicSchema,
+  faqSchema,
+  serviceSchema,
+  webPageSchema,
+} from '../../lib/schema';
+import meeraImg from '../../assets/images/dr-meera-rao.jpg';
+import arjunImg from '../../assets/images/dr-arjun-shenoy.jpg';
+import nandiniImg from '../../assets/images/dr-nandini-iyer.jpg';
+import kavithaImg from '../../assets/images/dr-kavitha-prasad.jpg';
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = `/services/${service.slug}/`;
+
+const avatars: Record<string, ImageMetadata> = {
+  'dr-meera-rao': meeraImg,
+  'dr-arjun-shenoy': arjunImg,
+  'dr-nandini-iyer': nandiniImg,
+  'dr-kavitha-prasad': kavithaImg,
+};
+
+const title = service.pageTitle;
+const description = service.metaDescription;
+const crumbs = [
+  { name: 'Services', path: '/services/' },
+  { name: service.name, path },
+];
+
+const doctorsForService = service.doctors
+  .map((slug) => doctorBySlug(slug))
+  .filter((doctor): doctor is NonNullable<typeof doctor> => Boolean(doctor));
+const otherServices = services.filter((item) => item.slug !== service.slug);
+const pageUrl = absoluteUrl(path, site);
+const bookUrl = `/book/?service=${service.slug}`;
+
+const schemas = [
+  clinicSchema(site),
+  {
+    ...webPageSchema({
+      site,
+      path,
+      name: `${service.name} in Jayanagar, Bengaluru`,
+      description,
+      type: 'MedicalWebPage',
+    }),
+    mainEntity: { '@id': `${pageUrl}#service` },
+  },
+  serviceSchema({ service, site, path }),
+  faqSchema(service.faqs),
+  breadcrumbSchema(crumbs, site),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero eyebrow={service.name} title={service.pageTitle} lead={service.intro} crumbs={crumbs}>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href={bookUrl}>
+        <Icon name="calendar" size={18} />
+        Book this service
+      </a>
+      <a class="btn btn--outline" href={clinic.phoneHref}>
+        <Icon name="phone" size={18} />
+        Call {clinic.phoneDisplay}
+      </a>
+    </div>
+    <p class="hero-fee">
+      <Icon name="info" size={16} />
+      {service.feeNote}
+    </p>
+  </PageHero>
+
+  <section class="section">
+    <div class="container service-layout">
+      <div class="service-content">
+        {
+          service.sections.map((section) => (
+            <section class="content-block">
+              <h2>{section.heading}</h2>
+              {section.body && <p>{section.body}</p>}
+              {section.bullets && (
+                <ul class="check-list service-bullets">
+                  {section.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+              {section.link && (
+                <p class="content-link">
+                  <a class="link-arrow" href={section.link.href}>
+                    {section.link.label}
+                    <Icon name="arrow-right" size={16} />
+                  </a>
+                </p>
+              )}
+            </section>
+          ))
+        }
+
+        {
+          service.emergency && (
+            <aside class="service-emergency" aria-label="When to seek emergency care">
+              <span class="emergency-icon"><Icon name="alert" size={22} /></span>
+              <div>
+                <h2>{service.emergency.title}</h2>
+                <p>{service.emergency.text}</p>
+              </div>
+            </aside>
+          )
+        }
+
+        <section class="content-block faq-block" aria-labelledby="service-faq-heading">
+          <p class="eyebrow">Questions</p>
+          <h2 id="service-faq-heading">Frequently asked questions</h2>
+          <FaqList faqs={service.faqs} idPrefix={`service-${service.slug}`} />
+        </section>
+      </div>
+
+      <aside class="service-sidebar">
+        <div class="booking-card">
+          <p class="booking-eyebrow">Book a visit</p>
+          <h2>Request an appointment</h2>
+          <p class="booking-text">
+            Send a request and the front desk will call you back to confirm the doctor and time.
+          </p>
+          <p class="booking-fee">
+            <Icon name="info" size={16} />
+            <span>{service.feeNote}</span>
+          </p>
+          <a class="btn btn--light btn--block" href={bookUrl}>
+            <Icon name="calendar" size={18} />
+            Book this service
+          </a>
+          <a
+            class="btn btn--outline-light btn--block booking-whatsapp"
+            href={whatsappLink(`Hello, I would like to book an appointment for ${service.name} at Vatsalya Family Clinic.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="whatsapp" size={18} />
+            Ask on WhatsApp
+          </a>
+          <a class="booking-call" href={clinic.phoneHref}>
+            <Icon name="phone" size={16} />
+            Call {clinic.phoneDisplay}
+          </a>
+        </div>
+
+        <div class="sidebar-card">
+          <h2>Doctors for this service</h2>
+          <ul class="sidebar-doctors">
+            {
+              doctorsForService.map((doctor) => (
+                <li>
+                  <a href={`/doctors/${doctor.slug}/`}>
+                    <Image
+                      src={avatars[doctor.slug]}
+                      alt=""
+                      width={52}
+                      height={52}
+                      class="sidebar-avatar"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>
+                      <strong>{doctor.name}</strong>
+                      <small>{doctor.specialty}</small>
+                    </span>
+                    <Icon name="chevron-right" size={17} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow sidebar-all" href="/doctors/">
+            See all doctors
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+
+        <div class="sidebar-card sidebar-help">
+          <h2>Not sure this is the right service?</h2>
+          <p>
+            Call or WhatsApp the front desk with a short description of the problem. We will help you choose
+            the right doctor before you book.
+          </p>
+          <a class="link-arrow" href="/contact/">
+            Contact the clinic
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--paper other-services">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Also at the clinic</p>
+          <h2>Other services.</h2>
+        </div>
+        <a class="link-arrow" href="/services/">
+          View all services
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+      <ul class="other-grid">
+        {
+          otherServices.map((item) => (
+            <li>
+              <a href={`/services/${item.slug}/`}>
+                <span class="icon-tile icon-tile--warm other-icon"><Icon name={item.icon} size={22} /></span>
+                <span>
+                  <strong>{item.name}</strong>
+                  <small>{item.shortDescription}</small>
+                </span>
+                <Icon name="arrow-up-right" size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.75rem;
+  }
+
+  .hero-fee {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  .hero-fee :global(svg) {
+    flex: none;
+    margin-top: 0.18rem;
+    color: var(--teal-dark);
+  }
+
+  .service-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21.5rem);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .service-content {
+    min-width: 0;
+  }
+
+  .content-block {
+    padding-bottom: clamp(1.75rem, 3.4vw, 2.4rem);
+    margin-bottom: clamp(1.75rem, 3.4vw, 2.4rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .content-block h2 {
+    margin-bottom: 0.8rem;
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    letter-spacing: -0.03em;
+  }
+
+  .content-block > p {
+    color: var(--ink-soft);
+    line-height: 1.72;
+    max-width: 68ch;
+  }
+
+  .content-block > p + p {
+    margin-top: 0.9rem;
+  }
+
+  .service-bullets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1.5rem;
+    margin-top: 0.4rem;
+    color: var(--ink-soft);
+  }
+
+  .content-block > p + .check-list {
+    margin-top: 1.1rem;
+  }
+
+  .content-link {
+    margin-top: 1.1rem;
+  }
+
+  .service-emergency {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: clamp(1.75rem, 3.4vw, 2.4rem);
+    padding: 1.2rem 1.3rem;
+    background: var(--amber-bg);
+    border: 1px solid #ead6ae;
+    border-radius: var(--radius-md);
+    color: #4d3a1d;
+  }
+
+  .emergency-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 12px;
+    background: #f6e3c1;
+    color: var(--amber);
+  }
+
+  .service-emergency h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    color: #3f2f16;
+  }
+
+  .service-emergency p {
+    color: #5a4728;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .faq-block {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .faq-block h2 {
+    margin-bottom: 1.2rem;
+  }
+
+  .service-sidebar {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .booking-card {
+    padding: 1.45rem 1.4rem;
+    border-radius: 24px;
+    background:
+      radial-gradient(340px 220px at 100% 0%, rgba(125, 197, 184, 0.2), transparent 70%),
+      var(--ink);
+    color: var(--cream);
+    box-shadow: 0 24px 44px -30px rgba(16, 42, 58, 0.6);
+  }
+
+  .booking-eyebrow {
+    color: var(--mint);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .booking-card h2 {
+    margin-top: 0.4rem;
+    font-size: 1.5rem;
+    color: #fff;
+    letter-spacing: -0.025em;
+  }
+
+  .booking-text {
+    margin-top: 0.5rem;
+    color: rgba(251, 247, 238, 0.76);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .booking-fee {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-block: 1rem 1.2rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(251, 247, 238, 0.16);
+    color: var(--cream);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .booking-fee :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--mint);
+  }
+
+  .booking-card .btn {
+    color: var(--ink);
+    white-space: normal;
+  }
+
+  .booking-whatsapp {
+    margin-top: 0.55rem;
+    color: var(--cream) !important;
+  }
+
+  .booking-call {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: 0.65rem;
+    color: var(--mint);
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .booking-call:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .sidebar-card {
+    padding: 1.3rem 1.35rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .sidebar-card h2 {
+    font-size: 1.02rem;
+    letter-spacing: -0.015em;
+  }
+
+  .sidebar-doctors {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.8rem;
+    list-style: none;
+  }
+
+  .sidebar-doctors a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 0.3rem;
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .sidebar-doctors a:hover {
+    background: var(--cream);
+  }
+
+  .sidebar-doctors :global(.sidebar-avatar) {
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    background: #e4e1d8;
+  }
+
+  .sidebar-doctors a > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.3;
+  }
+
+  .sidebar-doctors strong {
+    font-size: 0.92rem;
+  }
+
+  .sidebar-doctors small {
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .sidebar-doctors a > :global(svg) {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .sidebar-all {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  .sidebar-help p {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.89rem;
+    line-height: 1.6;
+  }
+
+  .sidebar-help .link-arrow {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+    list-style: none;
+  }
+
+  .other-grid a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1.05rem;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .other-grid a:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .other-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--paper);
+  }
+
+  .other-grid a > span:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 0.2rem;
+    line-height: 1.35;
+  }
+
+  .other-grid strong {
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+  }
+
+  .other-grid small {
+    color: var(--muted);
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+
+  .other-grid a > :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1000px) {
+    .service-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .service-sidebar {
+      position: static;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .booking-card {
+      grid-row: span 2;
+    }
+
+    .other-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .service-sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .booking-card {
+      grid-row: auto;
+    }
+
+    .service-bullets {
+      grid-template-columns: 1fr;
+    }
+
+    .other-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

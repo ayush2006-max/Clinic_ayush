@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import DoctorCard from '../../components/DoctorCard.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { doctors } from '../../data/doctors';
+import { clinic, whatsappLink } from '../../data/clinic';
+import { absoluteUrl, breadcrumbSchema, clinicSchema, webPageSchema } from '../../lib/schema';
+
+const site = Astro.site ?? new URL('https://www.vatsalyaclinic.in');
+const path = '/doctors/';
+const title = 'Our Doctors';
+const description =
+  'Meet the doctors at Vatsalya Family Clinic, Jayanagar: general physicians, a paediatrician and a gynaecologist with 11–15 years of experience. Book an appointment in Bengaluru.';
+const crumbs = [{ name: 'Doctors', path }];
+
+const guide = [
+  {
+    icon: 'stethoscope',
+    title: 'Fever, cough, BP, sugar or a general check',
+    text: 'Choose General Medicine, Diabetes & Blood Pressure Care or a Preventive Checkup with Dr. Meera Rao or Dr. Arjun Shenoy.',
+    href: '/services/general-medicine/',
+    linkLabel: 'General medicine',
+  },
+  {
+    icon: 'baby',
+    title: 'Your child is unwell, or a vaccine is due',
+    text: 'Dr. Nandini Iyer sees newborns, children and teenagers for illness, growth checks and vaccinations.',
+    href: '/services/pediatrics/',
+    linkLabel: 'Paediatrics & child care',
+  },
+  {
+    icon: 'female',
+    title: 'Periods, pregnancy or women’s health',
+    text: 'Dr. Kavitha Prasad sees women for menstrual concerns, PCOS, contraception, antenatal checks and menopause.',
+    href: '/services/womens-health/',
+    linkLabel: 'Women’s health',
+  },
+];
+
+const schemas = [
+  clinicSchema(site),
+  webPageSchema({ site, path, name: title, description, type: 'CollectionPage' }),
+  {
+    '@type': 'ItemList',
+    '@id': absoluteUrl(`${path}#doctors`, site),
+    name: 'Doctors at Vatsalya Family Clinic',
+    numberOfItems: doctors.length,
+    itemListElement: doctors.map((doctor, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: absoluteUrl(`/doctors/${doctor.slug}/`, site),
+      name: doctor.name,
+    })),
+  },
+  breadcrumbSchema(crumbs, site),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <PageHero
+    eyebrow="Our team"
+    title="Four doctors. One team for your family."
+    lead="Each of our doctors has more than a decade of experience, and they work together — so a report or concern does not get lost between specialities."
+    crumbs={crumbs}
+  >
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="/book/">
+        <Icon name="calendar" size={18} />
+        Book appointment
+      </a>
+      <a class="btn btn--outline" href={whatsappLink('Hello, I would like help choosing the right doctor at Vatsalya Family Clinic.')} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" size={18} />
+        Ask on WhatsApp
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="doctors-grid">
+        {doctors.map((doctor) => <DoctorCard doctor={doctor} />)}
+      </div>
+      <p class="doctors-note">
+        <Icon name="info" size={17} />
+        <span>
+          All consultations are by appointment, though we accommodate walk-ins when a slot is free. Sunday
+          morning clinic is with Dr. Arjun Shenoy (general medicine) from 9:00 am to 12:30 pm.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--mint guide">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">Not sure who to see?</p>
+        <h2>Start with what is bothering you.</h2>
+        <p class="lead">
+          Pick the service that fits best when booking; if you are still unsure, our front desk will point
+          you to the right doctor.
+        </p>
+      </div>
+
+      <div class="guide-grid">
+        {
+          guide.map((item, index) => (
+            <article class="guide-card">
+              <span class="guide-number">0{index + 1}</span>
+              <span class="icon-tile guide-icon"><Icon name={item.icon} size={24} /></span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <a class="link-arrow" href={item.href}>
+                {item.linkLabel}
+                <Icon name="arrow-right" size={16} />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="guide-contact">
+        <Icon name="phone" size={17} />
+        Rather ask a person? Call <a class="inline-link" href={clinic.phoneHref}>{clinic.phoneDisplay}</a> during
+        clinic hours.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Book a visit"
+    title="Choose your doctor and a time that works."
+    text="You can request a specific doctor or let us assign the first available one. We confirm every appointment by phone."
+  />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.75rem;
+  }
+
+  .doctors-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  }
+
+  .doctors-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    max-width: 56rem;
+    margin-top: 1.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .doctors-note :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--teal-dark);
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  }
+
+  .guide-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.35rem, 2.4vw, 1.9rem);
+    background: var(--paper);
+    border: 1px solid rgba(16, 42, 58, 0.08);
+    border-radius: var(--radius-lg);
+  }
+
+  .guide-number {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.4rem;
+    color: rgba(16, 42, 58, 0.12);
+    font-size: 2.2rem;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .guide-icon {
+    background: var(--cream-deep);
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .guide-card h3 {
+    font-size: 1.1rem;
+    line-height: 1.3;
+    max-width: 16ch;
+  }
+
+  .guide-card p {
+    margin-top: 0.55rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .guide-card .link-arrow {
+    margin-top: auto;
+    padding-top: 1.1rem;
+  }
+
+  .guide-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1.75rem;
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+    text-align: center;
+  }
+
+  .guide-contact :global(svg) {
+    color: var(--teal-dark);
+  }
+
+  @media (max-width: 900px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .doctors-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      white-space: normal;
+    }
+  }
+</style>

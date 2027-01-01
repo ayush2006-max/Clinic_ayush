@@ -1,0 +1,1055 @@
+---
+import Icon from './Icon.astro';
+import { clinic, whatsappLink } from '../data/clinic';
+import {
+  BOOKING_TIMES,
+  TIME_LABELS,
+  bookingDoctorOptions,
+  bookingServiceOptions,
+} from '../lib/booking-rules';
+---
+
+<form
+  class="booking-form"
+  id="appointment-form"
+  method="post"
+  action="/api/appointments/"
+  data-booking-form
+>
+  <input type="hidden" name="startedAt" value="" data-started-at />
+
+  <div class="hp-field" aria-hidden="true">
+    <label for="website">Leave this field empty</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="form-status" role="alert" data-form-status hidden></div>
+
+  <noscript>
+    <p class="noscript-note">
+      JavaScript is switched off in your browser. You can still send this form. After sending, you will be
+      taken to a confirmation page.
+    </p>
+  </noscript>
+
+  <fieldset class="form-group">
+    <legend>What do you need?</legend>
+    <p class="required-note"><span aria-hidden="true">*</span> Required fields</p>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="service">Type of visit <span class="req" aria-hidden="true">*</span></label>
+        <div class="select-wrap">
+          <select id="service" name="service" required aria-describedby="service-error">
+            <option value="" disabled selected>Choose a service</option>
+            {bookingServiceOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+          </select>
+          <Icon name="chevron-down" size={18} />
+        </div>
+        <p class="field-error" id="service-error" data-error-for="service" hidden></p>
+      </div>
+
+      <div class="form-field">
+        <label for="doctor">Doctor <span class="req" aria-hidden="true">*</span></label>
+        <div class="select-wrap">
+          <select id="doctor" name="doctor" required aria-describedby="doctor-hint doctor-error">
+            {
+              bookingDoctorOptions.map((option) => (
+                <option value={option.value} selected={option.value === 'any'}>
+                  {option.label}
+                </option>
+              ))
+            }
+          </select>
+          <Icon name="chevron-down" size={18} />
+        </div>
+        <p class="field-hint" id="doctor-hint">Not sure? Leave it as “Any available doctor”.</p>
+        <p class="field-error" id="doctor-error" data-error-for="doctor" hidden></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-group">
+    <legend>When would you like to come?</legend>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="preferredDate">Preferred date <span class="req" aria-hidden="true">*</span></label>
+        <input
+          type="date"
+          id="preferredDate"
+          name="preferredDate"
+          required
+          aria-describedby="preferredDate-hint preferredDate-error"
+        />
+        <p class="field-hint" id="preferredDate-hint">You can request a date up to 60 days ahead.</p>
+        <p class="field-error" id="preferredDate-error" data-error-for="preferredDate" hidden></p>
+      </div>
+
+      <div class="form-field">
+        <label for="preferredTime">Preferred time <span class="req" aria-hidden="true">*</span></label>
+        <div class="select-wrap">
+          <select id="preferredTime" name="preferredTime" required aria-describedby="preferredTime-hint preferredTime-error">
+            <option value="" disabled selected>Choose a time</option>
+            {BOOKING_TIMES.map((time) => <option value={time}>{TIME_LABELS[time]}</option>)}
+          </select>
+          <Icon name="chevron-down" size={18} />
+        </div>
+        <p class="field-hint" id="preferredTime-hint" data-time-hint>We will confirm the exact slot by phone.</p>
+        <p class="field-error" id="preferredTime-error" data-error-for="preferredTime" hidden></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-group">
+    <legend>Your details</legend>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="name">Full name <span class="req" aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          required
+          maxlength="80"
+          autocomplete="name"
+          placeholder="e.g. Ananya Sharma"
+          aria-describedby="name-error"
+        />
+        <p class="field-error" id="name-error" data-error-for="name" hidden></p>
+      </div>
+
+      <div class="form-field">
+        <label for="phone">Mobile number <span class="req" aria-hidden="true">*</span></label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          required
+          maxlength="18"
+          inputmode="tel"
+          autocomplete="tel"
+          placeholder="98450 12345"
+          aria-describedby="phone-hint phone-error"
+        />
+        <p class="field-hint" id="phone-hint">10-digit Indian mobile number. We call this number to confirm.</p>
+        <p class="field-error" id="phone-error" data-error-for="phone" hidden></p>
+      </div>
+
+      <div class="form-field form-field--full">
+        <label for="email">Email <span class="optional">(optional)</span></label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          maxlength="120"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="name@example.com"
+          aria-describedby="email-hint email-error"
+        />
+        <p class="field-hint" id="email-hint">Only if you prefer to be contacted by email.</p>
+        <p class="field-error" id="email-error" data-error-for="email" hidden></p>
+      </div>
+
+      <div class="form-field form-field--full">
+        <div class="label-row">
+          <label for="message">Message <span class="optional">(optional)</span></label>
+          <span class="message-count" data-message-count aria-hidden="true">0 / 500</span>
+        </div>
+        <textarea
+          id="message"
+          name="message"
+          rows="3"
+          maxlength="500"
+          placeholder="Anything that helps us plan your visit — for example, if you use a wheelchair."
+          aria-describedby="message-hint message-error"
+        ></textarea>
+        <p class="field-hint" id="message-hint">
+          Please do not include medical history, reports or symptoms here. Share those with the doctor at
+          your visit.
+        </p>
+        <p class="field-error" id="message-error" data-error-for="message" hidden></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-footer">
+    <button class="btn btn--primary btn--lg btn--block" type="submit" data-submit>
+      <span class="spinner" data-submit-spinner hidden aria-hidden="true"></span>
+      <span data-submit-label>Request appointment</span>
+      <Icon name="arrow-right" size={18} class="submit-arrow" />
+    </button>
+    <p class="form-consent">
+      By sending this request, you agree that the clinic may call, WhatsApp or email you about it. Your
+      details are handled as described in our <a href="/privacy/">privacy policy</a>. Sending this form does
+      not confirm an appointment — the front desk will call you back.
+    </p>
+    <p class="form-call">
+      <Icon name="phone" size={16} />
+      Prefer to talk? Call <a href={clinic.phoneHref}>{clinic.phoneDisplay}</a> or
+      <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.
+    </p>
+  </div>
+</form>
+
+<section class="booking-success" data-booking-success hidden aria-labelledby="success-heading">
+  <span class="success-icon" aria-hidden="true"><Icon name="check" size={30} strokeWidth={2.2} /></span>
+  <p class="eyebrow">Request received</p>
+  <h2 id="success-heading" tabindex="-1" data-success-heading>Thank you.</h2>
+  <p class="success-lead">
+    Your appointment is <strong>not confirmed yet</strong>. The front desk will call you on
+    <strong data-success-phone></strong> during clinic hours to confirm the doctor and time.
+  </p>
+
+  <dl class="success-summary">
+    <div>
+      <dt>Reference</dt>
+      <dd data-success-ref></dd>
+    </div>
+    <div>
+      <dt>For</dt>
+      <dd data-success-service></dd>
+    </div>
+    <div>
+      <dt>Doctor</dt>
+      <dd data-success-doctor></dd>
+    </div>
+    <div>
+      <dt>Preferred</dt>
+      <dd data-success-when></dd>
+    </div>
+  </dl>
+
+  <p class="success-note">
+    If you do not hear from us by the end of the next working day, please call
+    <a href={clinic.phoneHref}>{clinic.phoneDisplay}</a>. For anything urgent, do not wait for our call.
+  </p>
+
+  <div class="success-actions">
+    <button class="btn btn--primary" type="button" data-book-another>Book another appointment</button>
+    <a class="btn btn--outline" href="/">Back to home</a>
+  </div>
+</section>
+
+<script>
+  import {
+    ANY_DOCTOR,
+    BOOKING_TIMES,
+    SERVICE_NOT_SURE,
+    TIME_LABELS,
+    bookingDoctorOptions,
+    dayOfWeek,
+    displayPhone,
+    doctorsForService,
+    formatBookingDate,
+    istTodayIso,
+    maxBookingDateIso,
+    timesForChoice,
+    validateBooking,
+    type BookingErrors,
+    type PreferredTime,
+  } from '../lib/booking-rules';
+  import { doctorBySlug, doctorName } from '../data/doctors';
+  import { serviceName } from '../data/services';
+  import { clinic } from '../data/clinic';
+
+  const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
+  const successPanel = document.querySelector<HTMLElement>('[data-booking-success]');
+
+  if (form && successPanel) {
+    const serviceSelect = form.querySelector<HTMLSelectElement>('#service')!;
+    const doctorSelect = form.querySelector<HTMLSelectElement>('#doctor')!;
+    const dateInput = form.querySelector<HTMLInputElement>('#preferredDate')!;
+    const timeSelect = form.querySelector<HTMLSelectElement>('#preferredTime')!;
+    const nameInput = form.querySelector<HTMLInputElement>('#name')!;
+    const messageInput = form.querySelector<HTMLTextAreaElement>('#message')!;
+    const messageCount = form.querySelector<HTMLElement>('[data-message-count]')!;
+    const timeHint = form.querySelector<HTMLElement>('[data-time-hint]')!;
+    const statusBox = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const submitSpinner = form.querySelector<HTMLElement>('[data-submit-spinner]')!;
+    const startedAtInput = form.querySelector<HTMLInputElement>('[data-started-at]')!;
+    const successHeading = successPanel.querySelector<HTMLElement>('[data-success-heading]')!;
+    const successPhone = successPanel.querySelector<HTMLElement>('[data-success-phone]')!;
+    const successRef = successPanel.querySelector<HTMLElement>('[data-success-ref]')!;
+    const successService = successPanel.querySelector<HTMLElement>('[data-success-service]')!;
+    const successDoctor = successPanel.querySelector<HTMLElement>('[data-success-doctor]')!;
+    const successWhen = successPanel.querySelector<HTMLElement>('[data-success-when]')!;
+    const bookAnother = successPanel.querySelector<HTMLButtonElement>('[data-book-another]')!;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const FIELDS = ['service', 'doctor', 'preferredDate', 'preferredTime', 'name', 'phone', 'email', 'message'] as const;
+    const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DEFAULT_TIME_HINT = 'We will confirm the exact slot by phone.';
+
+    let bookingStartedAt = Date.now();
+    let busy = false;
+    startedAtInput.value = String(bookingStartedAt);
+    form.noValidate = true;
+
+    const today = istTodayIso();
+    dateInput.min = today;
+    dateInput.max = maxBookingDateIso();
+
+    const getField = (field: string): HTMLElement | null =>
+      form.querySelector<HTMLElement>(`[name="${field}"]`);
+
+    const clearFieldError = (field: string) => {
+      const errorEl = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+      if (errorEl) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+      }
+      getField(field)?.removeAttribute('aria-invalid');
+    };
+
+    const clearErrors = () => {
+      FIELDS.forEach(clearFieldError);
+      statusBox.hidden = true;
+      statusBox.textContent = '';
+    };
+
+    const showStatus = (message: string) => {
+      statusBox.textContent = message;
+      statusBox.hidden = false;
+    };
+
+    const showErrors = (errors: BookingErrors) => {
+      FIELDS.forEach(clearFieldError);
+      statusBox.hidden = true;
+      statusBox.textContent = '';
+
+      let firstInvalid: HTMLElement | null = null;
+
+      for (const [field, message] of Object.entries(errors)) {
+        if (!message) continue;
+        if (field === 'form') {
+          showStatus(message);
+          continue;
+        }
+        if (!FIELDS.includes(field as (typeof FIELDS)[number])) continue;
+
+        const errorEl = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+        const input = getField(field);
+        if (errorEl) {
+          errorEl.textContent = message;
+          errorEl.hidden = false;
+        }
+        if (input) {
+          input.setAttribute('aria-invalid', 'true');
+          if (!firstInvalid) firstInvalid = input;
+        }
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus({ preventScroll: true });
+        firstInvalid.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    };
+
+    const rebuildDoctorOptions = (selected: string) => {
+      const allowed = new Set(doctorsForService(serviceSelect.value));
+      const next = allowed.has(selected) ? selected : ANY_DOCTOR;
+
+      doctorSelect.replaceChildren(
+        ...bookingDoctorOptions
+          .filter((option) => option.value === ANY_DOCTOR || allowed.has(option.value))
+          .map((option) => new Option(option.label, option.value, false, option.value === next)),
+      );
+      doctorSelect.value = next;
+    };
+
+    const noSlotsMessage = (service: string, doctor: string, date: string): string => {
+      const day = dayOfWeek(date);
+      const isSunday = day === 0;
+      const weekday = WEEKDAYS[day] ?? '';
+      const doc = doctor === ANY_DOCTOR ? undefined : doctorBySlug(doctor);
+
+      if (isSunday) {
+        if (service === 'online-consultation') {
+          return 'Online consultations are not available on Sundays. Choose a weekday.';
+        }
+        if (doctor === ANY_DOCTOR && (service === 'pediatrics' || service === 'womens-health')) {
+          return 'Our Sunday clinic is for general medicine only. Please choose a weekday for this service.';
+        }
+        if (doc && !doc.schedule.sundayMorning) {
+          return `${doc.name} does not hold clinic on Sundays. Choose another date or “Any available doctor”.`;
+        }
+        return 'No clinic slots match this choice on this date. Try another date or doctor.';
+      }
+
+      if (service === 'online-consultation') {
+        if (doc) {
+          return `${doc.name} does not have online consultations on ${weekday}s. Choose another date or “Any available doctor”.`;
+        }
+        return `Online consultations are not available on ${weekday}s. Choose another weekday.`;
+      }
+
+      if (doc) {
+        return `${doc.name} does not hold a clinic for this service on ${weekday}s. Choose another date or “Any available doctor”.`;
+      }
+
+      return `No doctor is available for this service on ${weekday}s. Choose another date.`;
+    };
+
+    const updateTimes = () => {
+      const service = serviceSelect.value;
+      const doctor = doctorSelect.value || ANY_DOCTOR;
+      const date = dateInput.value;
+      const allowed = timesForChoice({ doctor, service, preferredDate: date });
+      const current = timeSelect.value as PreferredTime | '';
+      const options = BOOKING_TIMES.filter((time) => allowed.includes(time));
+
+      const placeholder = new Option(options.length ? 'Choose a time' : 'No slots for this choice', '', true, true);
+      placeholder.disabled = true;
+      timeSelect.replaceChildren(placeholder);
+      options.forEach((time) => timeSelect.add(new Option(TIME_LABELS[time], time)));
+
+      if (options.length === 0) {
+        timeSelect.value = '';
+      } else {
+        timeSelect.value = current && options.includes(current) ? current : '';
+      }
+
+      if (service && date && service !== SERVICE_NOT_SURE && options.length === 0) {
+        timeHint.textContent = noSlotsMessage(service, doctor, date);
+        timeHint.classList.add('field-hint--warn');
+      } else {
+        timeHint.textContent = DEFAULT_TIME_HINT;
+        timeHint.classList.remove('field-hint--warn');
+      }
+    };
+
+    const updateMessageCount = () => {
+      messageCount.textContent = `${messageInput.value.length} / 500`;
+    };
+
+    const resetFromQuery = () => {
+      const params = new URLSearchParams(window.location.search);
+      const wantedService = params.get('service') ?? '';
+      const wantedDoctor = params.get('doctor') ?? '';
+
+      if (wantedService && Array.from(serviceSelect.options).some((option) => option.value === wantedService)) {
+        serviceSelect.value = wantedService;
+      }
+
+      rebuildDoctorOptions(ANY_DOCTOR);
+
+      if (wantedDoctor && Array.from(doctorSelect.options).some((option) => option.value === wantedDoctor)) {
+        doctorSelect.value = wantedDoctor;
+      }
+
+      updateTimes();
+    };
+
+    const setBusy = (next: boolean) => {
+      busy = next;
+      submitButton.disabled = next;
+      form.setAttribute('aria-busy', String(next));
+      submitSpinner.hidden = !next;
+      submitLabel.textContent = next ? 'Sending request…' : 'Request appointment';
+      form.classList.toggle('is-busy', next);
+    };
+
+    serviceSelect.addEventListener('change', () => {
+      clearFieldError('service');
+      clearFieldError('doctor');
+      rebuildDoctorOptions(doctorSelect.value);
+      updateTimes();
+    });
+
+    doctorSelect.addEventListener('change', () => {
+      clearFieldError('doctor');
+      updateTimes();
+    });
+
+    dateInput.addEventListener('change', () => {
+      clearFieldError('preferredDate');
+      clearFieldError('preferredTime');
+      updateTimes();
+    });
+
+    timeSelect.addEventListener('change', () => {
+      clearFieldError('preferredTime');
+    });
+
+    form.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.getAttribute('name')) {
+        clearFieldError(target.getAttribute('name')!);
+      }
+      if (target === messageInput) updateMessageCount();
+    });
+
+    const collectRaw = () => {
+      const data = new FormData(form);
+      return {
+        name: data.get('name'),
+        phone: data.get('phone'),
+        email: data.get('email'),
+        doctor: data.get('doctor') || ANY_DOCTOR,
+        service: data.get('service'),
+        preferredDate: data.get('preferredDate'),
+        preferredTime: data.get('preferredTime'),
+        message: data.get('message'),
+        website: data.get('website'),
+        startedAt: data.get('startedAt'),
+      };
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+
+      const raw = collectRaw();
+      const validation = validateBooking(raw);
+      const errors: BookingErrors = validation.ok ? {} : { ...validation.errors };
+
+      const service = serviceSelect.value;
+      const doctor = doctorSelect.value || ANY_DOCTOR;
+      const date = dateInput.value;
+      const allowed = timesForChoice({ doctor, service, preferredDate: date });
+
+      if (service && date && service !== SERVICE_NOT_SURE && allowed.length === 0) {
+        errors.preferredTime = noSlotsMessage(service, doctor, date);
+      }
+
+      if (!validation.ok || Object.keys(errors).length > 0) {
+        if (!validation.ok) showErrors(errors);
+        else showErrors(errors);
+        return;
+      }
+
+      setBusy(true);
+
+      try {
+        const response = await fetch('/api/appointments/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            ...validation.data,
+            website: typeof raw.website === 'string' ? raw.website : '',
+            startedAt: typeof raw.startedAt === 'string' ? raw.startedAt : '',
+          }),
+        });
+
+        const payload = (await response.json().catch(() => null)) as
+          | { ok?: boolean; reference?: string; errors?: BookingErrors; message?: string }
+          | null;
+
+        if (response.status === 201 && payload?.ok) {
+          clearErrors();
+          const firstName = validation.data.name.split(/\s+/)[0] ?? validation.data.name;
+          successHeading.textContent = `Thank you, ${firstName}.`;
+          successPhone.textContent = displayPhone(validation.data.phone);
+          successRef.textContent = payload.reference || '—';
+          successService.textContent = serviceName(validation.data.service);
+          successDoctor.textContent = doctorName(validation.data.doctor);
+          successWhen.textContent = `${formatBookingDate(validation.data.preferredDate)} · ${TIME_LABELS[validation.data.preferredTime]}`;
+
+          form.hidden = true;
+          successPanel.hidden = false;
+          window.history.replaceState({}, '', '/book/');
+          successPanel.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+          successHeading.focus({ preventScroll: true });
+          return;
+        }
+
+        if (response.status === 422 && payload?.errors) {
+          showErrors(payload.errors);
+          return;
+        }
+
+        if (response.status === 429) {
+          showStatus(
+            payload?.message ||
+              `You have sent several requests in a short time. Please wait a few minutes and try again, or call us on ${clinic.phoneDisplay}.`,
+          );
+          statusBox.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+          return;
+        }
+
+        showStatus(
+          payload?.message ||
+            `We could not send your request just now. Please try again in a moment, or call us on ${clinic.phoneDisplay}.`,
+        );
+        statusBox.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      } catch {
+        showStatus(
+          `We could not send your request. Please check your internet connection and try again, or call us on ${clinic.phoneDisplay}.`,
+        );
+        statusBox.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    bookAnother.addEventListener('click', () => {
+      form.reset();
+      bookingStartedAt = Date.now();
+      startedAtInput.value = String(bookingStartedAt);
+      doctorSelect.value = ANY_DOCTOR;
+      rebuildDoctorOptions(ANY_DOCTOR);
+      updateTimes();
+      updateMessageCount();
+      clearErrors();
+      successPanel.hidden = true;
+      form.hidden = false;
+      window.history.replaceState({}, '', '/book/');
+      nameInput.focus({ preventScroll: true });
+      form.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    resetFromQuery();
+    updateMessageCount();
+    updateTimes();
+  }
+</script>
+
+<style>
+  .booking-form {
+    padding: clamp(1.2rem, 3vw, 2.25rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .booking-form[hidden],
+  .booking-success[hidden],
+  .form-status[hidden],
+  .field-error[hidden],
+  .spinner[hidden],
+  .noscript-note[hidden] {
+    display: none;
+  }
+
+  .hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    top: auto !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-status {
+    margin-bottom: 1.1rem;
+    padding: 0.85rem 1rem;
+    background: var(--danger-bg);
+    border: 1px solid #efc6c1;
+    border-radius: 12px;
+    color: #7c241f;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .noscript-note {
+    margin-bottom: 1.1rem;
+    padding: 0.8rem 1rem;
+    background: var(--teal-soft);
+    border-radius: 12px;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .form-group {
+    min-width: 0;
+    margin: 0 0 1.65rem;
+    padding: 0 0 1.55rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .form-group legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+    font-size: 1.12rem;
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .required-note {
+    margin: -0.25rem 0 0.9rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .required-note span,
+  .req {
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .optional {
+    color: var(--muted);
+    font-weight: 450;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.1rem;
+  }
+
+  .form-field {
+    min-width: 0;
+  }
+
+  .form-field--full {
+    grid-column: 1 / -1;
+  }
+
+  .form-field label,
+  .label-row label {
+    display: block;
+    margin-bottom: 0.38rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .message-count {
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap :global(svg) {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .booking-form input:not([type='hidden']),
+  .booking-form select,
+  .booking-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.72rem 0.85rem;
+    background-color: #fff;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .booking-form select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+
+  .booking-form textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .booking-form input::placeholder,
+  .booking-form textarea::placeholder {
+    color: #7b8b92;
+    opacity: 1;
+  }
+
+  .booking-form input:hover,
+  .booking-form select:hover,
+  .booking-form textarea:hover {
+    border-color: #9fb2ac;
+  }
+
+  .booking-form input:focus-visible,
+  .booking-form select:focus-visible,
+  .booking-form textarea:focus-visible {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(11, 92, 122, 0.16);
+  }
+
+  .booking-form [aria-invalid='true'] {
+    border-color: var(--danger);
+    background-color: #fffafa;
+  }
+
+  .booking-form input[type='date'] {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 50px;
+  }
+
+  .booking-form input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.72;
+  }
+
+  .field-hint {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .field-hint--warn {
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .field-hint[hidden] {
+    display: none;
+  }
+
+  .field-error {
+    margin-top: 0.35rem;
+    color: var(--danger);
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.45;
+  }
+
+  .form-footer {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .form-footer .btn {
+    white-space: normal;
+  }
+
+  .booking-form.is-busy .submit-arrow {
+    display: none;
+  }
+
+  .form-consent {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .form-consent a {
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  .form-call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .form-call :global(svg) {
+    color: var(--teal-dark);
+    flex: none;
+  }
+
+  .form-call a {
+    color: var(--blue);
+    font-weight: 650;
+  }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border: 2px solid rgba(251, 247, 238, 0.35);
+    border-top-color: var(--cream);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .booking-success {
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    background:
+      radial-gradient(520px 320px at 100% 0%, rgba(125, 197, 184, 0.22), transparent 70%),
+      var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .success-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 1.2rem;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    box-shadow: 0 0 0 8px rgba(23, 133, 123, 0.12);
+  }
+
+  .booking-success .eyebrow {
+    margin-bottom: 0.55rem;
+  }
+
+  .booking-success h2 {
+    font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+    letter-spacing: -0.035em;
+  }
+
+  .success-lead {
+    margin-top: 0.85rem;
+    max-width: 48ch;
+    color: var(--ink-soft);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  .success-lead strong {
+    color: var(--ink);
+  }
+
+  .success-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--cream);
+  }
+
+  .success-summary > div {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .success-summary > div:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+
+  .success-summary > div:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .success-summary dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .success-summary dd {
+    margin: 0.15rem 0 0;
+    color: var(--ink);
+    font-size: 0.93rem;
+    font-weight: 650;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .success-note {
+    margin-top: 1.1rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .success-note a {
+    color: var(--blue);
+    font-weight: 650;
+  }
+
+  .success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 640px) {
+    .booking-form,
+    .booking-success {
+      padding: 1.1rem;
+      border-radius: 22px;
+    }
+
+    .booking-success {
+      padding: 1.35rem 1.1rem;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.3rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .success-summary {
+      grid-template-columns: 1fr;
+    }
+
+    .success-summary > div,
+    .success-summary > div:nth-child(odd) {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .success-summary > div:last-child {
+      border-bottom: 0;
+    }
+
+    .success-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .success-actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+      border-top-color: var(--cream);
+      opacity: 0.7;
+    }
+  }
+</style>

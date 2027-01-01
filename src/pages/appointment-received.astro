@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { clinic } from '../data/clinic';
+
+const title = 'Appointment Request Received';
+const description = 'Your appointment request has been received by Vatsalya Family Clinic, Jayanagar.';
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <section class="received">
+    <div class="container--narrow">
+      <div class="received-card">
+        <span class="received-icon" aria-hidden="true"><Icon name="check" size={30} strokeWidth={2.2} /></span>
+        <p class="eyebrow">Request received</p>
+        <h1>Thank you. We have your request.</h1>
+        <p class="lead">
+          Your appointment is <strong>not confirmed yet</strong>. The front desk will call you on the mobile
+          number you gave us, during clinic hours, to confirm the doctor and time.
+        </p>
+
+        <ol class="received-steps">
+          <li>
+            <strong>If you sent the form during clinic hours,</strong> we will usually call within a few hours.
+          </li>
+          <li>
+            <strong>If you sent it after hours,</strong> we will call on the next working day.
+          </li>
+          <li>
+            <strong>If you do not hear from us,</strong> call the clinic on
+            <a href={clinic.phoneHref}>{clinic.phoneDisplay}</a>. For anything urgent, do not wait for our call.
+          </li>
+        </ol>
+
+        <div class="received-actions">
+          <a class="btn btn--primary" href="/">
+            <Icon name="arrow-right" size={18} />
+            Back to home
+          </a>
+          <a class="btn btn--outline" href={clinic.phoneHref}>
+            <Icon name="phone" size={18} />
+            Call {clinic.phoneDisplay}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .received {
+    display: flex;
+    align-items: center;
+    min-height: 64vh;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    background:
+      radial-gradient(760px 380px at 90% 6%, rgba(125, 197, 184, 0.24), transparent 68%),
+      radial-gradient(520px 320px at 4% 96%, rgba(241, 234, 219, 0.9), transparent 70%);
+  }
+
+  .received-card {
+    padding: clamp(1.4rem, 4vw, 3rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .received-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 1.2rem;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    box-shadow: 0 0 0 8px rgba(23, 133, 123, 0.12);
+  }
+
+  .received-card .eyebrow {
+    margin-bottom: 0.6rem;
+  }
+
+  .received-card h1 {
+    font-size: clamp(1.9rem, 4vw, 2.9rem);
+    letter-spacing: -0.035em;
+  }
+
+  .received-card .lead {
+    margin-top: 0.9rem;
+  }
+
+  .received-steps {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding-left: 2.4rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .received-steps strong {
+    color: var(--ink);
+  }
+
+  .received-steps a {
+    color: var(--blue);
+    font-weight: 650;
+  }
+
+  .received-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.6rem;
+  }
+
+  @media (max-width: 460px) {
+    .received-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .received-actions .btn {
+      width: 100%;
+    }
+  }
+</style>
